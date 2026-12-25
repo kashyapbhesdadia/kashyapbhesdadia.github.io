@@ -19,6 +19,7 @@ export const navLinks = [
   { id: "projects", label: "Projects" },
   { id: "open-source", label: "Open source" },
   { id: "education", label: "Education" },
+  { id: "resume", label: "Resume" },
 ];
 
 export const skills = [
@@ -130,3 +131,30 @@ export const achievements = [
     text: "Hackathon web app that helps students find paying-guest rooms and owners list them.",
   },
 ];
+
+// The resume card. Education, skills and certificates come from the lists above.
+// This site is public, so keep your phone number and home address out of here.
+export const resume = {
+  title: "Full-stack developer",
+  location: "Nürnberg, Germany",
+  profile:
+    "M.Sc. student in International Information Systems at FAU Erlangen-Nürnberg with a B.Tech. in Information Technology. I build full-stack web applications with React, Node.js, Express and PostgreSQL, and I contribute to open source.",
+  lookingFor:
+    "Looking for a working student (Werkstudent) role in frontend or full-stack development, 20 hours per week.",
+  experience: [
+    "Developed a pharmacy token management module for the company's hospital management software (HIMS).",
+    "Built the backend and database logic for the token queue and the sales reports.",
+  ],
+  projects: [
+    {
+      name: "Sleeper Bus Booking",
+      period: "Dec 2025 – Jan 2026",
+      text: "Seat selection, booking confirmations and a sell-out risk prediction. React, Node.js, PostgreSQL, Drizzle ORM.",
+    },
+    {
+      name: "Jobify",
+      period: "Dec 2024 – Apr 2025",
+      text: "Recruitment platform with job listings, resume uploads and application tracking. React, Node.js, PostgreSQL.",
+    },
+  ],
+};

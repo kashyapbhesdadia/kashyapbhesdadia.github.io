@@ -13,6 +13,7 @@ import {
 import Header from "./Header";
 import JourneyScene from "./JourneyScene";
 import PharmacyDemo from "./PharmacyDemo";
+import Resume from "./Resume";
 import Reveal from "./Reveal";
 import SeatMap from "./SeatMap";
 import Skills from "./Skills";
@@ -211,6 +212,7 @@ function Portfolio() {
         <Projects />
         <OpenSource />
         <Education />
+        <Resume />
         <Contact />
       </main>
       <footer className="wrap footer">
