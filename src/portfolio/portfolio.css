@@ -999,14 +999,14 @@ html:has(.pf) {
 
 .resume {
   display: grid;
-  grid-template-columns: 1fr minmax(0, 540px);
-  align-items: center;
+  grid-template-columns: minmax(0, 540px) 1fr;
   gap: clamp(28px, 6vw, 80px);
+  margin-top: 32px;
 }
 
 /* Quick facts: a label and an answer on each line */
 .facts {
-  margin: 22px 0 0;
+  margin: 0;
   border-top: 1px solid var(--line);
 }
 
@@ -1029,6 +1029,8 @@ html:has(.pf) {
 
 
 .resume-card {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -1055,7 +1057,8 @@ html:has(.pf) {
 }
 
 .resume-pages {
-  height: 400px;
+  flex: 1 1 0;
+  min-height: 340px;
   overflow-y: auto;
   background: #fff;
 }
@@ -1115,6 +1118,11 @@ html:has(.pf) {
 /* ---------- Smaller screens ---------- */
 
 @media (max-width: 900px) {
+  .resume-pages {
+    flex: none;
+    height: 380px;
+  }
+
   .menu-button {
     display: grid;
   }
@@ -1170,9 +1178,6 @@ html:has(.pf) {
     padding: 20px;
   }
 
-  .resume-pages {
-    height: 340px;
-  }
 
   .skills .skill-group ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
