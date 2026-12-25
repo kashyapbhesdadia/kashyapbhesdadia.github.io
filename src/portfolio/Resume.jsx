@@ -1,86 +1,48 @@
-import { achievements, education, experience, profile, resume, skills } from "./data";
 import Reveal from "./Reveal";
+import { resume } from "./data";
 
-// A one-page resume shown directly on the site, styled like a sheet of paper.
+// A small card with the real resume. Scroll inside it to read both pages.
+// To update it, replace the files in public/resume (see README.md).
 function Resume() {
   return (
-    <section id="resume" className="section wrap">
-      <Reveal><h2>Resume</h2></Reveal>
+    <section id="resume" className="section wrap resume">
+      <Reveal>
+        <h2>Resume</h2>
+        <p className="lead">{resume.lookingFor}</p>
+      </Reveal>
 
-      <Reveal className="resume">
-        <header>
-          <div>
-            <h3>{profile.name}</h3>
-            <p>{resume.title}, {resume.location}</p>
-          </div>
-          <p className="resume-links">
-            <a href={`mailto:${profile.email}`}>{profile.email}</a>
-            <span>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-              <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-            </span>
-          </p>
-        </header>
-
-        <div className="resume-main">
-          <section>
-            <h4>Profile</h4>
-            <p>{resume.profile}</p>
-            <p className="resume-looking">{resume.lookingFor}</p>
-          </section>
-
-          <section>
-            <h4>Experience</h4>
-            <p className="resume-line">
-              <strong>{experience.role}</strong>
-              <span>{experience.period}</span>
-            </p>
-            <p>{experience.company}</p>
-            <ul>
-              {resume.experience.map((point) => <li key={point}>{point}</li>)}
-            </ul>
-          </section>
-
-          <section>
-            <h4>Projects</h4>
-            {resume.projects.map((project) => (
-              <div key={project.name} className="resume-item">
-                <p className="resume-line">
-                  <strong>{project.name}</strong>
-                  <span>{project.period}</span>
-                </p>
-                <p>{project.text}</p>
-              </div>
-            ))}
-          </section>
-
-          <section>
-            <h4>Certificates and hackathons</h4>
-            <p>{achievements.map((item) => item.title).join(", ")}</p>
-          </section>
+      <Reveal className="resume-card">
+        <div className="resume-bar">
+          <span>{resume.fileName}</span>
+          <a
+            className="icon-button"
+            href={resume.file}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Open resume in a new tab"
+            title="Open in a new tab"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </a>
+          <a
+            className="icon-button"
+            href={resume.file}
+            download={resume.fileName}
+            aria-label="Download resume as PDF"
+            title="Download PDF"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12M7 10.5l5 5 5-5M4 20h16" />
+            </svg>
+          </a>
         </div>
-
-        <div className="resume-side">
-          <section>
-            <h4>Education</h4>
-            {education.map((item) => (
-              <div key={item.school} className="resume-item">
-                <strong>{item.degree}</strong>
-                <p>{item.school}</p>
-                <p>{item.period}</p>
-              </div>
-            ))}
-          </section>
-
-          <section>
-            <h4>Skills</h4>
-            {skills.map((group) => (
-              <p key={group.title} className="resume-item">
-                <strong>{group.title}: </strong>
-                {group.items.join(", ")}
-              </p>
-            ))}
-          </section>
+        <div className="resume-pages" tabIndex={0} role="group" aria-label="Resume preview">
+          {resume.pages.map((page, i) => (
+            <img key={page} src={page} width="1300" height="1682" loading="lazy" alt={`Resume page ${i + 1}`} />
+          ))}
         </div>
       </Reveal>
     </section>

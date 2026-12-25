@@ -870,96 +870,57 @@ html:has(.pf) {
 
 /* ---------- Resume ---------- */
 
-/* Looks like paper, so it stays white in dark mode too */
 .resume {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
-  max-width: 940px;
-  margin: 36px auto 0;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-  color: #131b3a;
-  font-size: 0.9375rem;
-  line-height: 1.5;
+  grid-template-columns: 1fr minmax(0, 540px);
+  align-items: center;
+  gap: clamp(28px, 6vw, 80px);
+}
+
+.resume .lead {
+  margin-top: 14px;
+}
+
+.resume-card {
   overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
 }
 
-.resume header {
+.resume-bar {
   display: flex;
-  grid-column: 1 / -1;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 12px 32px;
-  padding: 22px 32px 18px;
-  border-bottom: 2px solid #131b3a;
+  align-items: center;
+  padding: 6px 8px 6px 18px;
+  font-weight: 600;
 }
 
-.pf .resume h3 {
-  font-size: 1.75rem;
+.resume-bar span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.pf .resume a {
-  color: #2546c9;
+.pf .resume-bar a {
+  color: var(--text);
 }
 
-.resume-links,
-.resume-links span {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+.resume-pages {
+  height: 400px;
+  overflow-y: auto;
+  background: #fff;
 }
 
-.resume-links {
-  flex-direction: column;
+.resume-pages img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.resume-main,
-.resume-side {
-  display: grid;
-  align-content: start;
-  gap: 18px;
-  padding: 22px 32px 26px;
-}
-
-.resume-side {
-  background: #eef2ff;
-}
-
-.pf .resume h4 {
-  margin-bottom: 4px;
-  color: #2546c9;
-  font-size: 1.0625rem;
-}
-
-.resume-looking {
-  margin-top: 8px;
-  font-weight: 650;
-}
-
-.resume-line {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 16px;
-}
-
-.resume-line span {
-  color: #4d587d;
-}
-
-.resume ul {
-  margin-top: 6px;
-  padding-left: 18px;
-  list-style: disc;
-}
-
-.resume-item + .resume-item {
-  margin-top: 12px;
-}
-
-.resume-side .resume-item + .resume-item {
-  margin-top: 9px;
+.resume-pages img + img {
+  border-top: 1px solid #c9d4f2;
 }
 
 /* ---------- Contact and footer ---------- */
@@ -1033,16 +994,13 @@ html:has(.pf) {
   .hero,
   .experience,
   .feature,
-  .education {
+  .education,
+  .resume {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .skills .skill-group {
     grid-column: 1 / -1;
-  }
-
-  .resume {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .oss-row {
@@ -1065,10 +1023,8 @@ html:has(.pf) {
     padding: 20px;
   }
 
-  .resume header,
-  .resume-main,
-  .resume-side {
-    padding-inline: 20px;
+  .resume-pages {
+    height: 340px;
   }
 
   .skills .skill-group ul {
