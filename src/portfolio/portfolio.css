@@ -15,8 +15,7 @@
   --muted: #4d587d;
   --line: #c9d4f2;
   --link: #2546c9;
-  --sky: #cfe3ff;
-  --cloud: #ffffff;
+  --room: #cfe3ff;
 
   color-scheme: light;
   min-height: 100vh;
@@ -24,10 +23,6 @@
   color: var(--text);
   font: 400 1.0625rem/1.6 "Overpass Variable", system-ui, sans-serif;
   transition: background-color 0.3s, color 0.3s;
-}
-
-.pf[data-theme="dark"] .scene-sea {
-  fill: #2b6f9e;
 }
 
 .pf[data-theme="dark"] {
@@ -38,8 +33,7 @@
   --muted: #aab6e0;
   --line: #303b72;
   --link: #a9bdff;
-  --sky: #1c2760;
-  --cloud: #3a4788;
+  --room: #1c2760;
   color-scheme: dark;
 }
 
@@ -284,6 +278,7 @@ html:has(.pf) {
 
 .scene-replay {
   position: absolute;
+  z-index: 1;
   right: 16px;
   bottom: 16px;
   padding: 9px 14px;
@@ -299,17 +294,29 @@ html:has(.pf) {
 }
 
 .scene-sun { fill: var(--marigold); }
-.scene-cloud { fill: var(--cloud); animation: drift 14s ease-in-out infinite alternate; }
+.scene-cloud { fill: #fff; animation: drift 14s ease-in-out infinite alternate; }
 .scene-cloud-slow { animation-duration: 22s; }
 .scene-hill-back { fill: var(--teal); }
 .scene-land { fill: var(--cobalt); }
-.scene-sea { fill: #8fd0f5; }
+.scene-sea { fill: #4fa9dc; }
 .scene-wave { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
 .scene-flight { fill: none; stroke: var(--text); stroke-width: 3; stroke-dasharray: 2 10; stroke-linecap: round; opacity: 0.55; }
 .scene-road { fill: none; stroke: #131b3a; stroke-width: 7; }
-.scene-castle { fill: #ffe3cf; }
-.scene-roof { fill: var(--tomato); }
-.scene-window { fill: #131b3a; }
+.castle-stone { fill: #dcae80; }
+.castle-plaster { fill: #f7e3c4; }
+.castle-ledge { fill: #f1d2a8; }
+.castle-light { fill: #f3d3aa; opacity: 0.7; }
+.castle-shade { fill: #8a5534; opacity: 0.28; }
+.castle-roof { fill: #cf5540; }
+.castle-roof-dark { fill: #a53e2b; }
+.castle-tiles { stroke: #a53e2b; stroke-width: 1.1; }
+.castle-window { fill: #37406f; }
+.castle-wall { fill: #c9966a; }
+.castle-support { fill: #b98457; }
+.castle-slits { stroke: #5d3a26; stroke-width: 1.6; }
+.castle-gate { fill: #3b2a24; }
+.castle-rock { fill: #a9744c; }
+.castle-pole { stroke: #37406f; stroke-width: 1.2; }
 .scene-stop circle { fill: #fff; stroke: #131b3a; stroke-width: 4; }
 .scene-stop text { fill: #fff; font: 700 19px "Overpass Variable", sans-serif; }
 .bus-shell { fill: var(--tomato); stroke: #131b3a; stroke-width: 3; }
@@ -320,6 +327,112 @@ html:has(.pf) {
 .plane-body { fill: #fff; stroke: #131b3a; stroke-width: 3; }
 .plane-accent { fill: var(--tomato); stroke: #131b3a; stroke-width: 3; stroke-linejoin: round; }
 .plane-glass { fill: var(--cobalt); }
+
+/* The house, the walk home, and the coding scene that opens at the end */
+.house-wall { fill: #f8dfb8; }
+.house-stone { fill: #dcb588; }
+.house-joints { stroke: #c79d6f; stroke-width: 0.8; }
+.house-shade { fill: #a86d44; opacity: 0.22; }
+.house-ledge { fill: #fff3df; }
+.house-roof { fill: #c8503a; }
+.house-tiles { stroke: #a53e2b; stroke-width: 1.4; stroke-dasharray: 5 1.5; }
+.house-dormer { fill: #a53e2b; }
+.house-chimney { fill: #8f4632; }
+.house-frame { fill: #fff; }
+.house-glass { fill: #ffd98a; }
+.house-glass-dark { fill: #5b78b8; }
+.house-bars { stroke: #fff; stroke-width: 1; }
+.house-box { fill: #8a5534; }
+.house-flowers { stroke: var(--tomato); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.1 3.9; }
+.house-arch { fill: #fff3df; }
+.bay-roof { fill: #3f8f7f; }
+.bay-wood { fill: #8a5534; }
+.house-inside { fill: #ffc44d; }
+.house-door { fill: #14806f; transform-origin: 1028px 332px; animation: open-door 1.5s 13.7s ease-in-out backwards; }
+.house-knob { fill: #ffd264; animation: hide-knob 1.5s 13.7s steps(1) backwards; }
+.house-step { fill: #c9d4f2; }
+.plane-door { fill: #131b3a; animation: appear 0.3s 9.8s backwards; }
+.plane-stairs { fill: none; stroke: #131b3a; stroke-width: 2.5; animation: appear 0.3s 9.9s backwards; }
+
+.walker { opacity: 0; animation: walk-home 5s 10.1s linear backwards; }
+.walker-body { animation: step-bob 0.26s ease-in-out infinite alternate; }
+.walker-leg { transform-origin: 0 -18px; animation: step 0.52s ease-in-out infinite alternate; }
+.walker-leg-far { animation-direction: alternate-reverse; }
+.walker-trousers, .walker-trousers-far { stroke: #33448c; stroke-width: 5.5; }
+.walker-trousers-far { stroke: #26346f; }
+.walker-shoe { fill: var(--tomato); }
+.walker-hoodie { fill: #f9b53f; }
+.walker-hood { fill: #d9820f; }
+.walker-neck { fill: #c98a5e; }
+.walker-face, .walker-hand { fill: #dba278; }
+.walker-hair { fill: #121014; }
+.walker-glasses { fill: rgb(255 255 255 / 0.4); stroke: #131b3a; stroke-width: 1.1; }
+.walker-smile { fill: none; stroke: #7c3f2a; stroke-width: 0.9; stroke-linecap: round; }
+.walker-arm, .walker-arm-far { fill: none; stroke: #e8961c; stroke-width: 4.6; stroke-linecap: round; }
+.walker-arm { transform-origin: 0 -32px; animation: arm-swing 0.52s ease-in-out infinite alternate; }
+.walker-arm-far { stroke: #c9760c; }
+.walker-case { fill: #23a894; }
+.walker-case-line { stroke: #178271; stroke-width: 1; }
+.walker-handle { stroke: #131b3a; stroke-width: 1.6; }
+.walker-wheel { fill: #131b3a; }
+
+/* The same daytime sky in dark and light mode, so the text on it is always dark */
+.scene-picture {
+  --sky: linear-gradient(#7fd3e6, #d9f6f0 85%);
+  --text: #131b3a;
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+}
+
+.scene-zoom { transform-origin: 476px 312px; }
+.is-arriving .scene-zoom { animation: zoom-home 1.2s ease-in both; }
+.is-home .scene-trip { visibility: hidden; }
+
+.scene-home {
+  position: absolute;
+  inset: 0;
+  padding-top: 2%;
+  background: var(--room);
+}
+
+.scene-home .coder {
+  background: none;
+}
+
+.is-arriving .scene-home { animation: open-home 1.2s ease-in both; }
+
+/* A ring of warm light from the house, just ahead of the opening circle */
+.is-arriving::before {
+  position: absolute;
+  inset: 0;
+  background: #ffd98a;
+  content: "";
+  animation: open-light 1.2s -0.12s ease-in both;
+}
+
+@keyframes walk-home {
+  0% { opacity: 0; transform: translate(891px, 323px) scale(0.3); }
+  5% { opacity: 1; }
+  16% { transform: translate(908px, 330px) scale(0.55); }
+  88% { opacity: 1; transform: translate(1031px, 330px) scale(0.55); }
+  100% { opacity: 0; transform: translate(1036px, 329px) scale(0.5); }
+}
+@keyframes step { from { transform: rotate(26deg); } to { transform: rotate(-26deg); } }
+@keyframes arm-swing { from { transform: rotate(-24deg); } to { transform: rotate(28deg); } }
+@keyframes step-bob { from { transform: translateY(0); } to { transform: translateY(-1.4px); } }
+@keyframes open-door { 0%, 100% { transform: scaleX(1); } 25%, 85% { transform: scaleX(0.18); } }
+@keyframes hide-knob { 0% { opacity: 1; } 8% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes zoom-home { to { transform: scale(2.6); } }
+@keyframes open-light {
+  from { clip-path: circle(0 at 85% 68%); }
+  to { clip-path: circle(120% at 85% 68%); }
+}
+@keyframes open-home {
+  from { clip-path: circle(0 at 85% 68%); }
+  to { clip-path: circle(120% at 85% 68%); }
+}
 
 /* Region names: the big line slides up first, then the country */
 .scene-region text {
@@ -379,10 +492,10 @@ html:has(.pf) {
 .stop-3 { animation-delay: 4.2s; }
 .stop-4 { animation-delay: 9.4s; }
 
-/* The bus stops for a moment in Nadiad, 63% of the way along the road */
+/* The bus stops for a moment in Nadiad, 50.5% of the way along the road */
 @keyframes drive {
   0% { offset-distance: 0%; }
-  42%, 58% { offset-distance: 63%; }
+  42%, 58% { offset-distance: 50.5%; }
 }
 @keyframes swipe { from { transform: translateX(0); } }
 
@@ -891,9 +1004,29 @@ html:has(.pf) {
   gap: clamp(28px, 6vw, 80px);
 }
 
-.resume .lead {
-  margin-top: 14px;
+/* Quick facts: a label and an answer on each line */
+.facts {
+  margin: 22px 0 0;
+  border-top: 1px solid var(--line);
 }
+
+.facts div {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 16px;
+  padding-block: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
 
 .resume-card {
   overflow: hidden;

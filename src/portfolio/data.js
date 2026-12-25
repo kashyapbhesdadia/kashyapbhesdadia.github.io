@@ -134,8 +134,17 @@ export const achievements = [
 
 // The resume card. The files are in public/resume.
 export const resume = {
-  lookingFor:
-    "I'm looking for a working student (Werkstudent) role in frontend or full-stack development, 20 hours per week.",
+  // Quick facts shown next to the resume
+  facts: [
+    ["Looking for", "Working student role (Werkstudent)"],
+    ["Area", "Frontend or full-stack development"],
+    ["Hours", "20 per week"],
+    ["Start date", "Available immediately"],
+    ["Location", "Nürnberg, Germany"],
+    ["Languages", "English C1 (IELTS 7.0), German beginner (currently learning)"],
+    ["Studying", "M.Sc. International Information Systems at FAU"],
+    ["Experience", "Six-month software development internship"],
+  ],
   file: "/resume/Kashyap_Bhesdadia_Resume.pdf",
   fileName: "Kashyap_Bhesdadia_Resume.pdf",
   pages: ["/resume/resume-page-1.png", "/resume/resume-page-2.png"],

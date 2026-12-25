@@ -19,6 +19,7 @@ Then open http://localhost:5173.
 - Colours and animations: `src/portfolio/portfolio.css`
 - Resume: the PDF and the picture of each page are in `public/resume`. Replace all of them together.
 - Journey animation: `src/portfolio/JourneyScene.jsx`
+- Coding scene at the end of the journey: `src/portfolio/CodingScene.jsx` and `coding.css`
 
 Every push to `main` publishes the site again through GitHub Actions.
 

@@ -8,7 +8,14 @@ function Resume() {
     <section id="resume" className="section wrap resume">
       <Reveal>
         <h2>Resume</h2>
-        <p className="lead">{resume.lookingFor}</p>
+        <dl className="facts">
+          {resume.facts.map(([label, answer]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{answer}</dd>
+            </div>
+          ))}
+        </dl>
       </Reveal>
 
       <Reveal className="resume-card">

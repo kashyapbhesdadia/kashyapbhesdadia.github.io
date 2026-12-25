@@ -1,10 +1,12 @@
 import { useState } from "react";
+import Castle from "./Castle";
+import CodingScene from "./CodingScene";
 
-const ROAD = "M50 350 C95 350 120 312 190 312 C245 312 245 340 288 340";
+const ROAD = "M50 350 C95 350 120 312 190 312 C245 312 255 340 330 340";
 const FLIGHT =
-  "M425 340 L455 340 C535 340 570 135 690 130 C790 126 770 330 840 330 L872 330";
+  "M434 340 L460 340 C538 340 570 135 690 130 C790 126 770 330 840 330 L872 330";
 
-const TREES = [692, 730, 1098];
+const TREES = [692, 730, 1108];
 
 // A region name that slides up into view. "x" is its right edge.
 function RegionName({ id, x, region, country }) {
@@ -22,22 +24,131 @@ function RegionName({ id, x, region, country }) {
   );
 }
 
-// The hero picture is twice as wide as its frame:
-//   screen 1 (x 0 to 560) is India, screen 2 (x 560 to 1120) is Nürnberg.
-// When the plane takes off, the whole picture slides left to screen 2.
-// The movement is in portfolio.css (search for "drive", "fly" and "swipe").
+// The same person as in the coding scene, seen from the side with a suitcase.
+// The feet are at 0,0. The walk itself is in portfolio.css (search for "walk-home").
+function Walker({ onArrive }) {
+  return (
+    <g className="walker" onAnimationEnd={(event) => event.animationName === "walk-home" && onArrive()}>
+      <g className="walker-body">
+        <path className="walker-handle" d="M-17-15L-8-20" />
+        <rect className="walker-case" x="-25" y="-17" width="12" height="15" rx="2.5" />
+        <path className="walker-case-line" d="M-22-15v11M-19-15v11M-16-15v11" />
+        <circle className="walker-wheel" cx="-22.5" cy="-1.2" r="1.6" />
+        <circle className="walker-wheel" cx="-15.5" cy="-1.2" r="1.6" />
+        <path className="walker-arm-far" d="M0-32L-8-21" />
+      </g>
+      <g className="walker-leg walker-leg-far">
+        <path className="walker-trousers-far" d="M0-18V-4" />
+        <path className="walker-shoe" d="M-3-4h5q5 1 5 4H-3z" />
+      </g>
+      <g className="walker-leg">
+        <path className="walker-trousers" d="M0-18V-4" />
+        <path className="walker-shoe" d="M-3-4h5q5 1 5 4H-3z" />
+      </g>
+      <g className="walker-body">
+        <path className="walker-hoodie" d="M-7-32q0-5 5-5h4q5 0 5 5l1 15q-8 2.5-16 0z" />
+        <path className="walker-hood" d="M-6-35q-3 3-1 6 4 0 6-5z" />
+        <path className="walker-neck" d="M-2-40h5v4q-2 2-5 0z" />
+        <path className="walker-face" d="M-5-47q0-6 6-6 7 0 7 6l1.5 3q.2 1-1.2 1 .2 5-4.8 5.5-6 0-8-4z" />
+        <path className="walker-hair" d="M-4.5-41Q-8-46-6-51-3-56 3-55.5 9-55 9-49.5 5-51 2-50 1-48 .5-45-1-47-2-45-2-42-4.5-41z" />
+        <path className="walker-glasses" d="M4-48.3h4v3.6H4zM4-46.8L-1-46.3" />
+        <path className="walker-smile" d="M5-41.2q1.5.6 2.6-.6" />
+        <path className="walker-arm" d="M0-32L2-21" />
+        <circle className="walker-hand" cx="2.2" cy="-19.5" r="2.2" />
+      </g>
+    </g>
+  );
+}
+
+// A town building like the ones in Nürnberg: sandstone walls, a steep tiled roof
+// with small roof windows, flower boxes, and a "Chörlein", the wooden bay window
+// that the old town is known for.
+const WINDOWS = [
+  ...[997, 1017, 1036, 1055, 1075].map((x) => [x, 231, 16]),
+  ...[997, 1017, 1055, 1075].map((x) => [x, 262, 17]),
+  ...[997, 1015, 1057, 1075].map((x) => [x, 297, 15]),
+];
+
+function House() {
+  return (
+    <g>
+      {/* Roof */}
+      <path className="house-chimney" d="M1066 154h9v24h-9zM1064 152h13v4h-13z" />
+      <path className="house-roof" d="M977 224L993 170h86l16 54z" />
+      <path className="house-tiles" d="M990 180h92M987 190h98M984 200h104M981 210h110" />
+      {[1008, 1036, 1064].map((x) => (
+        <g key={x}>
+          <path className="house-wall" d={`M${x - 7} 212v-14h14v14z`} />
+          <path className="house-dormer" d={`M${x - 10} 199l10-11 10 11z`} />
+          <path className="house-glass" d={`M${x - 3.5} 201h7v8h-7z`} />
+        </g>
+      ))}
+      <path className="house-ledge" d="M976 222h120v5H976z" />
+
+      {/* Walls */}
+      <path className="house-wall" d="M984 227h104v105H984z" />
+      <path className="house-stone" d="M984 288h104v44H984z" />
+      <path className="house-joints" d="M984 299h104M984 310h104M984 321h104" />
+      <path className="house-shade" d="M1080 227h8v105h-8z" />
+      <path className="house-ledge" d="M982 254h108v3H982zM982 285h108v4H982z" />
+
+      {/* Windows, with flower boxes on the first floor */}
+      {WINDOWS.map(([x, y, height]) => (
+        <g key={`${x}-${y}`}>
+          <rect className="house-frame" x={x - 6} y={y - 1.5} width="12" height={height + 3} />
+          <rect className={(x + y) % 3 ? "house-glass" : "house-glass-dark"} x={x - 4.5} y={y} width="9" height={height} />
+          <path className="house-bars" d={`M${x} ${y}v${height}M${x - 4.5} ${y + 5.5}h9`} />
+          {y === 262 && <path className="house-flowers" d={`M${x - 6} 281h12`} />}
+          {y === 262 && <path className="house-box" d={`M${x - 6.5} 282h13v3h-13z`} />}
+        </g>
+      ))}
+
+      {/* Bay window above the door */}
+      <path className="bay-roof" d="M1025 262l11-13 11 13z" />
+      <path className="bay-wood" d="M1027 262h18v20l-4 5h-10l-4-5z" />
+      <path className="house-glass" d="M1029.5 265h3.6v10h-3.6zM1034.2 265h3.6v10h-3.6zM1038.9 265h3.6v10h-3.6z" />
+
+      {/* Door */}
+      <path className="house-arch" d="M1025 332v-30q11-13 22 0v30z" />
+      <path className="house-inside" d="M1028 332v-29q8-9 16 0v29z" />
+      <path className="house-door" d="M1028 332v-29q8-9 16 0v29z" />
+      <circle className="house-knob" cx="1041" cy="318" r="1.2" />
+      <path className="house-step" d="M1023 329.5h26v3h-26z" />
+    </g>
+  );
+}
+
+// The hero picture tells one story:
+//   1. India: a bus drives from Rajkot through Nadiad to Ahmedabad
+//   2. a plane takes off, and the wide picture slides left to Germany
+//   3. the plane lands in Nürnberg and the person walks into a house
+//   4. a circle opens at the house and shows the person coding inside
+// The movement is in portfolio.css (search for "drive", "fly", "swipe", "walk-home" and "open-home").
 function JourneyScene() {
   // Changing the key makes React rebuild the picture, which restarts the trip.
   const [trip, setTrip] = useState(0);
+  // "travel" until the person is inside, "arriving" while the circle opens, then "home".
+  // People who turned animations off go straight to the coding scene.
+  const [stage, setStage] = useState(() =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "home" : "travel",
+  );
+
+  const replay = () => {
+    setStage("travel");
+    setTrip(trip + 1);
+  };
 
   return (
     <div className="scene">
+      <div className={`scene-picture is-${stage}`}>
       <svg
         key={trip}
+        className="scene-trip"
         viewBox="0 0 560 460"
         role="img"
-        aria-label="In Gujarat, India, a bus drives from Rajkot through Nadiad to Ahmedabad. A plane takes off there and lands in Nürnberg in Bavaria, Germany."
+        aria-label="In Gujarat, India, a bus drives from Rajkot through Nadiad to Ahmedabad. A plane takes off there and lands in Nürnberg in Bavaria, Germany, where a person walks into a house."
       >
+        <g className="scene-zoom">
         <circle className="scene-sun" cx="100" cy="96" r="44" />
 
         {/* Clouds slide more slowly than the ground, so they look far away */}
@@ -61,12 +172,8 @@ function JourneyScene() {
           <path className="scene-road" d={`M0 350 L50 350 ${ROAD.slice(7)} L512 340`} />
 
           {/* Screen 2: Nürnberg */}
+          <g transform="translate(878 280) scale(0.66)"><Castle /></g>
           <path className="scene-hill-back" d="M680 335 C760 240 840 250 910 275 S1040 190 1120 220 V460 H680Z" />
-          <g className="scene-castle">
-            <path d="M968 332V180h42v152zM1010 332V232h62v100z" />
-            <path className="scene-roof" d="M960 180l29-54 29 54zM1004 232l16-34h48l16 34z" />
-            <path className="scene-window" d="M982 200h13v20h-13zM1024 250h10v16h-10zM1048 250h10v16h-10zM1030 332v-22q11-16 22 0v22z" />
-          </g>
           {TREES.map((x) => (
             <g key={x} className="scene-tree">
               <path className="scene-trunk" d={`M${x - 3} 330v-20h6v20z`} />
@@ -75,6 +182,7 @@ function JourneyScene() {
           ))}
           <path className="scene-land" d="M636 460 C654 410 640 338 664 330 H1120 V460Z" />
           <path className="scene-road" d="M664 330 H1120" />
+          <House />
 
           <path className="scene-flight" d={FLIGHT} />
 
@@ -90,8 +198,8 @@ function JourneyScene() {
             <text x="190" y="350" textAnchor="middle">Nadiad</text>
           </g>
           <g className="scene-stop stop-3">
-            <circle cx="346" cy="340" r="9" />
-            <text x="346" y="378" textAnchor="middle">Ahmedabad</text>
+            <circle cx="330" cy="340" r="9" />
+            <text x="330" y="378" textAnchor="middle">Ahmedabad</text>
           </g>
           <g className="scene-stop stop-4">
             <circle cx="930" cy="330" r="9" />
@@ -113,12 +221,24 @@ function JourneyScene() {
               <path className="plane-accent" d="M-34-24l-8-22h13l17 22z" />
               <path className="plane-body" d="M-38-28H16q20 2 24 12-4 9-22 9h-36q-18-2-20-21Z" />
               <path className="plane-glass" d="M20-24q9 2 13 7H20zM-16-22h6v6h-6zM-5-22h6v6h-6zM6-22h6v6H6z" />
+              <path className="plane-door" d="M13-25h6.5v14H13z" />
               <path className="plane-accent" d="M-2-14h16L-8 3h-13z" />
             </g>
           </g>
+          <path className="plane-stairs" d="M888 322h6v3h5v3h5v3" />
+          <Walker onArrive={() => setStage("arriving")} />
+        </g>
         </g>
       </svg>
-      <button type="button" className="scene-replay" onClick={() => setTrip(trip + 1)}>
+
+      {/* Added only when the person is inside, so the typing starts at the right moment */}
+      {stage !== "travel" && (
+        <div className="scene-home" onAnimationEnd={(event) => event.animationName === "open-home" && setStage("home")}>
+          <CodingScene />
+        </div>
+      )}
+      </div>
+      <button type="button" className="scene-replay" onClick={replay}>
         Replay the trip
       </button>
     </div>
