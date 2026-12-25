@@ -6,6 +6,22 @@ const FLIGHT =
 
 const TREES = [692, 730, 1098];
 
+// A region name that slides up into view. "x" is its right edge.
+function RegionName({ id, x, region, country }) {
+  return (
+    <g className={`scene-region region-${id}`}>
+      <clipPath id={`region-${id}-top`}><rect x={x - 240} y="20" width="244" height="44" /></clipPath>
+      <clipPath id={`region-${id}-bottom`}><rect x={x - 240} y="64" width="244" height="30" /></clipPath>
+      <g clipPath={`url(#region-${id}-top)`}>
+        <text className="region-main" x={x} y="54" textAnchor="end">{region}</text>
+      </g>
+      <g clipPath={`url(#region-${id}-bottom)`}>
+        <text className="region-country" x={x} y="82" textAnchor="end">{country}</text>
+      </g>
+    </g>
+  );
+}
+
 // The hero picture is twice as wide as its frame:
 //   screen 1 (x 0 to 560) is India, screen 2 (x 560 to 1120) is Nürnberg.
 // When the plane takes off, the whole picture slides left to screen 2.
@@ -20,7 +36,7 @@ function JourneyScene() {
         key={trip}
         viewBox="0 0 560 460"
         role="img"
-        aria-label="A bus drives from Rajkot through Nadiad to Ahmedabad. A plane takes off there and lands in Nürnberg."
+        aria-label="In Gujarat, India, a bus drives from Rajkot through Nadiad to Ahmedabad. A plane takes off there and lands in Nürnberg in Bavaria, Germany."
       >
         <circle className="scene-sun" cx="100" cy="96" r="44" />
 
@@ -61,6 +77,9 @@ function JourneyScene() {
           <path className="scene-road" d="M664 330 H1120" />
 
           <path className="scene-flight" d={FLIGHT} />
+
+          <RegionName id="india" x={532} region="Gujarat" country="India" />
+          <RegionName id="germany" x={1092} region="Bavaria" country="Germany" />
 
           <g className="scene-stop stop-1">
             <circle cx="50" cy="350" r="9" />

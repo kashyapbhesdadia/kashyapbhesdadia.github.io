@@ -321,6 +321,20 @@ html:has(.pf) {
 .plane-accent { fill: var(--tomato); stroke: #131b3a; stroke-width: 3; stroke-linejoin: round; }
 .plane-glass { fill: var(--cobalt); }
 
+/* Region names: the big line slides up first, then the country */
+.scene-region text {
+  fill: var(--text);
+  font-family: "Overpass Variable", sans-serif;
+  animation: region-in 0.8s var(--start) cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+}
+
+.region-main { font-size: 38px; font-weight: 700; }
+.scene-region .region-country { font-size: 21px; font-weight: 600; animation-delay: calc(var(--start) + 0.25s); }
+.region-india { --start: 0.4s; }
+.region-germany { --start: 7.9s; }
+
+@keyframes region-in { from { transform: translateY(46px); } }
+
 .scene-tree { fill: #14806f; }
 .scene-trunk { fill: #131b3a; }
 
