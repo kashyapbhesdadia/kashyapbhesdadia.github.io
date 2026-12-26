@@ -1,34 +1,12 @@
-import { siApple } from "simple-icons";
 import "./coding.css";
+import Box from "./Box";
 import Castle from "./Castle";
-import { CODE } from "./code";
+import { ChairArmrest, ChairBack } from "./Chair";
+import { Cloud, SceneryColours, Tree } from "./Scenery";
+import TypedCode from "./TypedCode";
 import { points } from "./iso";
-
-// A solid block with its three visible sides. "name" picks its colours in coding.css.
-function Box({ name, x, y, z, w, d, h }) {
-  const [right, front, top] = [x + w, y + d, z + h];
-  return (
-    <g className={`iso iso-${name}`}>
-      <polygon className="side-left" points={points([x, front, top], [right, front, top], [right, front, z], [x, front, z])} />
-      <polygon className="side-right" points={points([right, y, top], [right, front, top], [right, front, z], [right, y, z])} />
-      <polygon className="side-top" points={points([x, y, top], [right, y, top], [right, front, top], [x, front, top])} />
-    </g>
-  );
-}
-
-const LETTER = 3.85; // width of one letter
-
-function CodeLine({ line: [spaces, words], row }) {
-  const y = 27 + row * 9.6;
-  return (
-    <>
-      <text className="code-number" x="9" y={y} textAnchor="end">{row + 1}</text>
-      <text className="code-line" x={15 + spaces * LETTER} y={y} style={{ animationName: `write-${row + 1}` }}>
-        {words.map(([word, color], i) => <tspan key={i} className={`code-${color}`}>{word}</tspan>)}
-      </text>
-    </>
-  );
-}
+import { MacbookBase, MacbookLid } from "./Macbook";
+import { FINGERS, HANDS, onHand, TYPING_STYLES } from "./typing";
 
 function Gradient({ id, from, to, vertical, flat }) {
   return (
@@ -41,25 +19,20 @@ function Gradient({ id, from, to, vertical, flat }) {
 
 function CodeWindow() {
   return (
-    <g className="coder-window">
-      <g transform="matrix(1 0.577 0 1.155 390 66)">
-        <rect className="window-back" x="8" y="-9" width="130" height="112" rx="7" />
-        <rect className="window-side" x="4" y="-4.5" width="130" height="112" rx="7" />
-        <rect fill="url(#cd-screen)" width="130" height="112" rx="7" />
-        <path className="window-bar" d="M0 15V7q0-7 7-7h116q7 0 7 7v8z" />
-        <circle className="code-tomato" cx="9" cy="7.5" r="2.4" />
-        <circle className="code-marigold" cx="17" cy="7.5" r="2.4" />
-        <circle className="code-teal" cx="25" cy="7.5" r="2.4" />
-        <path className="window-tab" d="M36 15V6q0-2 2-2h42q2 0 2 2v9z" />
-        <text className="window-title" x="41" y="11.5">Kashyap.jsx</text>
-        <g className="code-all">
-          {CODE.map((line, row) => <CodeLine key={row} line={line} row={row} />)}
-          <g className="code-done"><rect className="code-cursor" x="20.5" y="88.6" width="3" height="6.6" /></g>
-        </g>
-        <path className="window-status" d="M0 104h130v1q0 7-7 7H7q-7 0-7-7z" />
-        <path className="window-shine" d="M84 0h22L52 112H30z" />
-        <rect className="window-rim" x="0.5" y="0.5" width="129" height="111" rx="6.5" />
-      </g>
+    <g transform="matrix(1 0.577 0 1.155 390 66)">
+      <rect className="window-back" x="8" y="-9" width="130" height="112" rx="7" />
+      <rect className="window-side" x="4" y="-4.5" width="130" height="112" rx="7" />
+      <rect fill="url(#cd-screen)" width="130" height="112" rx="7" />
+      <path className="window-bar" d="M0 15V7q0-7 7-7h116q7 0 7 7v8z" />
+      <circle className="code-tomato" cx="9" cy="7.5" r="2.4" />
+      <circle className="code-marigold" cx="17" cy="7.5" r="2.4" />
+      <circle className="code-teal" cx="25" cy="7.5" r="2.4" />
+      <path className="window-tab" d="M36 15V6q0-2 2-2h42q2 0 2 2v9z" />
+      <text className="window-title" x="41" y="11.5">Kashyap.jsx</text>
+      <path className="window-status" d="M0 104h130v1q0 7-7 7H7q-7 0-7-7z" />
+      <path className="window-shine" d="M84 0h22L52 112H30z" />
+      <TypedCode />
+      <rect className="window-rim" x="0.5" y="0.5" width="129" height="111" rx="6.5" />
     </g>
   );
 }
@@ -138,17 +111,13 @@ function Person() {
     <g transform="translate(10 25)">
       <g className="coder-body">
         {/* Hoodie */}
-        <path className="hood" d="M129 97q1-16 20-18 20 0 20 13l-10 13q-16 6-30-8z" />
         {/* The far upper arm is behind the chest */}
         <g transform="translate(-10 -25)">
-          <path className="sleeve-dark" d="M177.3 119A9.8 9.8 0 0 1 196.7 116L200.9 138.5 195 145 186 140z" />
-          <path className="sleeve-lit" d="M178 118A9 9 0 0 1 194.9 115.3L199.2 136 195 144 186 139z" />
+          <path className="sleeve-dark" d="M184 115C190 114.5 194.5 117.5 196 123L200.9 138.5 195 145 186 140z" />
+          <path className="sleeve-lit" d="M184 115C189 114.5 192.8 117.5 194.2 122.5L199.2 136 195 144 186 139z" />
         </g>
-        <path fill="url(#cd-shirt)" d="M139 83C127 87 119 94 119 109L116 172 178 137 181 108C182 91 175 82 163 80Z" />
-        <path className="shirt-shade" d="M178 137l3-29c.6-9-1-16-5-21 1 17-3 33-10 57z" />
-        <path className="shirt-fold" d="M163 116q-1 12-7 20M151 128q1 10-2 18" />
-        <path className="hood-front" d="M133 96q8 12 21 9 11-3 15-16" />
-        <path className="hood-string" d="M150 105l1 17M158 103l3 15" />
+        <path fill="url(#cd-shirt)" d="M145 80C143 86.5 137 89 129 91.5 123 93.5 120.5 97 120 103L117 172 178 137 182 101C182 95 179 91.5 174 90 166 88 162 85.5 160.5 80Z" />
+        <path className="shirt-shade" d="M178 137l4-36c0-5-2.5-8.5-6-10 1 16-2 34-9 52z" />
 
         <g className="coder-head">
           <path className="neck" d="M145 76h15v15q-7 9-15 1z" />
@@ -181,15 +150,13 @@ function Person() {
 }
 
 // A hand resting on the keyboard: a palm, four bent fingers and a thumb.
-// "y" is the middle of the hand; "thumb" is 1 or -1, the side the thumb is on.
-const FINGERS = [[-4.8, 7.5], [-1.6, 9.5], [1.6, 9.5], [4.8, 7.5]];
-
-function Hand({ y: middle, thumb }) {
-  // The hand turns slightly towards the thumb side as it goes forward
-  const at = (x, side, z) => [x + 13, middle + side + (x - 11) * 0.12 * thumb, z];
+// How the hand and its fingers move is planned in typing.js.
+function Hand({ hand }) {
+  const { name, thumb } = hand;
+  const at = (...place) => onHand(hand, ...place);
   const thumbShape = points(at(15, thumb * 5, 84), at(19, thumb * 8.5, 84.5), at(23, thumb * 8.5, 82.5));
   return (
-    <g className="coder-hand">
+    <g className="typing-hand" style={{ animationName: `hand-${name}` }}>
       <polyline className="finger-edge" points={thumbShape} />
       <polyline className="finger" points={thumbShape} />
       <polygon className="palm-side" points={points(at(11, -4, 83), at(20, -6, 83), at(20, 6, 83), at(11, 4, 83))} />
@@ -198,7 +165,7 @@ function Hand({ y: middle, thumb }) {
         // Knuckle, raised middle joint, then the tip on a key
         const shape = points(at(19, side, 87), at(19 + length * 0.55, side, 87.5), at(19 + length, side, 82.5));
         return (
-          <g key={side} className="finger-tap" style={{ "--i": i + (thumb > 0 ? 2 : 0) }}>
+          <g key={side} className="typing-finger" style={{ animationName: `finger-${name}-${i}` }}>
             <polyline className="finger-edge" points={shape} />
             <polyline className="finger" points={shape} />
           </g>
@@ -217,34 +184,63 @@ function Arms() {
       <path className="sleeve-dark" d="M190.2 144L204.5 162 214 152.5 200.7 138z" />
       <path className="sleeve-lit" d="M199 135Q200.5 140 203.5 143L212.3 151.8 205.6 159.2 191.5 144Q190.5 142 190.7 135z" />
       <Cuff {...FAR} />
-      <Hand y={40.5} thumb={1} />
-      {/* Soft shadow of the near arm on the chest */}
-      <path className="chest-shadow" d={limb([143, 135], [152, 162], 9, 8)} />
-      <path className="sleeve-dark" d="M127.8 133A10.4 10.4 0 0 1 148.2 130.5L154.5 152Q156 158 161.5 160L182.4 167 178.8 179.8 150 172Q141 169.5 138 161z" />
-      <path className="sleeve-lit" d="M128 132A9.6 9.6 0 0 1 146.5 130L152 151.5Q154 159 160.5 161.3L181.6 168 179.6 176.8 151.5 169Q142.5 166.5 139.6 159z" />
+      <Hand hand={HANDS[0]} />
+      <path className="sleeve-dark" d="M130 128C130 121.5 134 118.5 139 119 144.5 119.5 147.5 123.5 149 129.5L154.5 152Q156 158 161.5 160L182.4 167 178.8 179.8 150 172Q141 169.5 138 161L131 140Q130 134 130 128z" />
+      <path className="sleeve-lit" d="M130 128C130 121.5 134 118.5 139 119 143.5 119.5 146 123.5 147.3 129L152 151.5Q154 159 160.5 161.3L181.6 168 179.6 176.8 151.5 169Q142.5 166.5 139.6 159L132 138Q130 132 130 128z" />
       <Cuff {...NEAR} />
-      <Hand y={69.5} thumb={-1} />
+      <Hand hand={HANDS[1]} />
     </g>
   );
 }
 
-// The window behind the desk, with Nürnberg castle on the hill outside
-function RoundWindow() {
+// A German tilt-and-turn window ("Dreh-Kipp-Fenster"): one wing with one handle.
+// Handle down: closed. Handle sideways: it opens like a door.
+// Handle up, as here: the top of the wing leans into the room to let fresh air in.
+function TiltTurnWindow() {
+  // The leaning wing, from its top left corner clockwise, and the glass inside it
+  const wing = "M68 30H256L252 160H72Z";
+  const glass = "M81 42H243L239.5 148H84.5Z";
   return (
     <g>
-      <clipPath id="cd-window"><circle cx="160" cy="116" r="93" /></clipPath>
-      <circle className="round-frame-side" cx="156.5" cy="113.5" r="100" />
-      <circle fill="url(#cd-view)" cx="160" cy="116" r="95" />
-      <g clipPath="url(#cd-window)">
-        <path className="outside-cloud" d="M86 82a10 10 0 0 1 19-5 9 9 0 0 1 15 5 7 7 0 0 1 0 14H87a7 7 0 0 1-1-14zM192 48a7 7 0 0 1 13-3.5 6 6 0 0 1 10 3.5 4.5 4.5 0 0 1 0 9h-22a4.5 4.5 0 0 1-1-9z" />
-        <path className="outside-hill-far" d="M60 146Q104 112 150 128T222 122 262 128V216H60z" />
-        <g transform="translate(187 135) scale(0.47)"><Castle /></g>
-        <path className="outside-hill" d="M60 166Q112 126 170 137T262 126V216H60z" />
-        <path className="outside-shine" d="M106 16h26L62 158H34z" />
+      <clipPath id="cd-opening"><rect x="73" y="13" width="178" height="147" /></clipPath>
+      <path className="window-niche" d="M60 1h194v164H60z" />
+      <rect className="window-white" x="65" y="5" width="194" height="160" rx="1.5" />
+
+      {/* Outside: the same hill and castle as in the journey */}
+      <g clipPath="url(#cd-opening)">
+        <rect fill="url(#desk-sky)" x="73" y="13" width="178" height="147" />
+        <Cloud x={112} y={76} size={0.62} />
+        <Cloud x={210} y={56} size={0.42} />
+        <g transform="translate(184 132) scale(0.44)"><Castle /></g>
+        <path fill="url(#desk-hill)" d="M60 158C100 150 130 127 192 127S246 126 262 131V170H60z" />
+        <path className="hill-line" d="M84 154C120 142 150 137 200 139" />
+        <Tree x={90} y={152} size={0.62} />
+        <Tree x={105} y={149} size={0.74} />
+        <Tree x={118} y={144} size={0.5} kind="oak" />
+        <Tree x={178} y={131} size={0.3} kind="oak" />
       </g>
-      <path className="round-bars" d="M160 22v188M66 116h188" />
-      <circle className="round-frame" cx="160" cy="116" r="96" />
-      <circle className="round-frame-inner" cx="160" cy="116" r="92" />
+      <path className="pane-shadow" d="M73 160V13h178" />
+
+      {/* The metal arm that holds the tilted wing */}
+      <path className="tilt-arm" d="M214 14L226 27" />
+
+      {/* The wing: its upper edge, its frame around the glass, and light on the glass */}
+      <path className="wing-shadow" d="M66 33H258L254 164H70z" fillRule="evenodd" />
+      <path className="wing-top" d="M71 24H253L256 30H68z" />
+      <path className="window-wing" fillRule="evenodd" d={wing + glass} />
+      <path className="wing-line" d="M77.5 38.5H246.5L242.5 151.5H81.5Z" />
+      <path className="glass-edge" d={glass} />
+      <clipPath id="cd-glass"><path d={glass} /></clipPath>
+      <path className="outside-shine" clipPath="url(#cd-glass)" d="M118 40h26L84 142V96zM156 40h9L98 150h-9z" />
+
+      {/* Hinge at the bottom right, handle pointing up on the left */}
+      <path className="window-hinge" d="M250 142h5v13h-5z" />
+      <rect className="handle-plate" x="72.6" y="84" width="5.6" height="15" rx="2.8" />
+      <path className="handle-lever-shadow" d="M76.4 92v-21" />
+      <path className="handle-lever" d="M75.4 92v-21" />
+      <circle className="handle-knob" cx="75.4" cy="92.5" r="2.3" />
+      <path className="window-sill-top" d="M54 165h212l4 6H50z" />
+      <path className="window-sill-front" d="M50 171h220v5H50z" />
     </g>
   );
 }
@@ -252,21 +248,21 @@ function RoundWindow() {
 function CodingScene() {
   return (
     <svg className="coder" viewBox="0 0 540 380" role="img" aria-label="A person with glasses coding on a laptop at a desk, with a code window floating beside them">
+      <style>{TYPING_STYLES}</style>
+      <SceneryColours id="desk" />
       <defs>
-        <Gradient id="view" from="#7fd3e6" to="#d9f6f0" vertical />
         <Gradient id="rug" from="#f7f9ff" to="#c3d0f4" />
         <Gradient id="desk" from="#7d97ff" to="#3857e8" />
-        <Gradient id="chair" from="#ff8a70" to="#e24d34" vertical />
-        <Gradient id="shirt" from="#ffd264" to="#f39c1f" />
+        <Gradient id="shirt" from="#7cc8fb" to="#3d9ae6" />
         <Gradient id="skin" from="#e9b48c" to="#cb8d62" />
-        <Gradient id="lid" from="#ffffff" to="#bccaf0" />
+        <Gradient id="lid" from="#f7f8fb" to="#b9bfcc" />
         <Gradient id="screen" from="#202c5e" to="#0d1430" />
         <Gradient id="rim" from="#ffa792" to="#d14b33" flat />
         <Gradient id="lamp" from="#ffd264" to="#e8941a" />
         <filter id="cd-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" /></filter>
       </defs>
 
-      <RoundWindow />
+      <TiltTurnWindow />
 
       {/* Rug */}
       <Box name="rug-edge" x={-66} y={-64} z={-5} w={176} d={222} h={4} />
@@ -276,17 +272,7 @@ function CodingScene() {
       <polygon className="soft-shadow" points={points([6, -44, 0], [96, -44, 0], [96, 140, 0], [6, 140, 0])} />
       <ellipse className="soft-shadow" cx="150" cy="238" rx="44" ry="20" />
 
-      {/* Chair */}
-      <path className="chair-star" d="M151 236l-30 5M151 236l27 9M151 236l-10 19M151 236l22-9M151 236l-20-11" />
-      <path className="chair-wheels" d="M121 243v2M178 247v2M141 257v2M173 229v2M131 227v2" />
-      <path className="chair-post" d="M151 196v38" />
-      <path className="chair-post-light" d="M149 200v32" />
-      <Box name="chair" x={-54} y={28} z={40} w={50} d={54} h={9} />
-      <g transform="translate(10 25)">
-        <path className="chair-back-side" d="M93 88q0-9 8-13l28-17q12-5 14 4l4 6-46 98-8-6z" />
-        <path fill="url(#cd-chair)" d="M101 93q0-9 8-13l28-16q10-5 10 7v62l-46 26z" />
-        <path className="chair-seam" d="M107 96q0-6 5-9l23-13q6-3 6 4v52l-34 20zM107 116l34-20" />
-      </g>
+      <ChairBack />
 
       {/* Legs and shoes, seen under the desk */}
       <g transform="translate(10 25)">
@@ -302,9 +288,7 @@ function CodingScene() {
 
       <Person />
 
-      {/* Armrest on the near side */}
-      <Box name="rest" x={-30} y={84} z={48} w={5} d={5} h={18} />
-      <Box name="rest" x={-46} y={82} z={66} w={38} d={8} h={4} />
+      <ChairArmrest />
 
       {/* Desk */}
       <Box name="leg" x={2} y={-48} z={0} w={6} d={6} h={72} />
@@ -315,7 +299,7 @@ function CodingScene() {
       <Box name="leg" x={8} y={133} z={12} w={66} d={4} h={4} />
       <Box name="desk" x={-2} y={-52} z={72} w={86} d={194} h={7} />
       <polyline className="desk-shine" points={points([84, -52, 79], [84, 142, 79], [-2, 142, 79])} />
-      <polygon className="desk-mat" points={points([22, 24, 79], [82, 24, 79], [82, 88, 79], [22, 88, 79])} />
+      <polygon className="desk-mat" points={points([13, 23, 79], [78, 23, 79], [78, 87, 79], [13, 87, 79])} />
 
       {/* Lamp and its light */}
       <ellipse className="lamp-light" cx="246" cy="146" rx="26" ry="11" />
@@ -340,19 +324,9 @@ function CodingScene() {
       <polyline className="pen" points={points([13, 9, 83.5], [28, -8, 83.5])} />
       <polyline className="pen-tip" points={points([28, -8, 83.5], [30, -10.2, 83])} />
 
-      {/* Laptop */}
-      <polygon className="desk-shadow" points={points([34, 32, 79], [82, 32, 79], [82, 82, 79], [34, 82, 79])} />
-      <Box name="laptop" x={31} y={32} z={79} w={34} d={46} h={2.4} />
-      {[37, 42, 47, 52].map((x) => (
-        <polyline key={x} className="keys" points={points([x, 35, 81.5], [x, 75, 81.5])} />
-      ))}
+      <MacbookBase />
       <Arms />
-      <polygon className="lid-side" points={points([67, 32, 80], [67, 78, 80], [78, 78, 115], [78, 32, 115])} />
-      <polygon fill="url(#cd-lid)" points={points([68, 33, 80], [68, 78, 80], [79, 78, 114], [79, 33, 114])} />
-      <polyline className="lid-rim" points={points([68, 78, 80], [79, 78, 114], [79, 33, 114])} />
-      <g transform="matrix(0.866 -0.5 -0.28 0.84 242.5 182)">
-        <path className="coder-logo" d={siApple.path} transform="scale(0.62) translate(-12 -12)" />
-      </g>
+      <MacbookLid />
 
       {/* Coffee */}
       <g transform="translate(14 18)">
@@ -366,7 +340,6 @@ function CodingScene() {
       <ellipse className="cup-lid-top" cx="145" cy="184" rx="9" ry="3" />
       </g>
 
-      <ellipse className="soft-shadow window-shadow" cx="452" cy="318" rx="50" ry="12" />
 
       <CodeWindow />
       <g className="coder-badge">

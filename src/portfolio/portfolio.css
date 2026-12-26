@@ -293,10 +293,9 @@ html:has(.pf) {
   font-weight: 650;
 }
 
-.scene-sun { fill: var(--marigold); }
-.scene-cloud { fill: #fff; animation: drift 14s ease-in-out infinite alternate; }
+.scene-sun { fill: #ffd34d; }
+.scene-cloud { animation: drift 14s ease-in-out infinite alternate; }
 .scene-cloud-slow { animation-duration: 22s; }
-.scene-hill-back { fill: var(--teal); }
 .scene-land { fill: var(--cobalt); }
 .scene-sea { fill: #4fa9dc; }
 .scene-wave { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; }
@@ -341,7 +340,9 @@ html:has(.pf) {
 .house-frame { fill: #fff; }
 .house-glass { fill: #ffd98a; }
 .house-glass-dark { fill: #5b78b8; }
-.house-bars { stroke: #fff; stroke-width: 1; }
+.house-shine { fill: #fff; opacity: 0.35; }
+.house-surround { fill: #edcb9f; }
+.house-sill { fill: #fffaf0; }
 .house-box { fill: #8a5534; }
 .house-flowers { stroke: var(--tomato); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.1 3.9; }
 .house-arch { fill: #fff3df; }
@@ -358,19 +359,18 @@ html:has(.pf) {
 .walker-body { animation: step-bob 0.26s ease-in-out infinite alternate; }
 .walker-leg { transform-origin: 0 -18px; animation: step 0.52s ease-in-out infinite alternate; }
 .walker-leg-far { animation-direction: alternate-reverse; }
-.walker-trousers, .walker-trousers-far { stroke: #33448c; stroke-width: 5.5; }
-.walker-trousers-far { stroke: #26346f; }
-.walker-shoe { fill: var(--tomato); }
-.walker-hoodie { fill: #f9b53f; }
-.walker-hood { fill: #d9820f; }
+.walker-trousers, .walker-trousers-far { stroke: #20202a; stroke-width: 5.5; }
+.walker-trousers-far { stroke: #121218; }
+.walker-shoe { fill: #fff; stroke: #8d99c4; stroke-width: 0.7; }
+.walker-hoodie { fill: #62b6f5; }
 .walker-neck { fill: #c98a5e; }
 .walker-face, .walker-hand { fill: #dba278; }
 .walker-hair { fill: #121014; }
 .walker-glasses { fill: rgb(255 255 255 / 0.4); stroke: #131b3a; stroke-width: 1.1; }
 .walker-smile { fill: none; stroke: #7c3f2a; stroke-width: 0.9; stroke-linecap: round; }
-.walker-arm, .walker-arm-far { fill: none; stroke: #e8961c; stroke-width: 4.6; stroke-linecap: round; }
+.walker-arm, .walker-arm-far { fill: none; stroke: #3a8fd8; stroke-width: 4.6; stroke-linecap: round; }
 .walker-arm { transform-origin: 0 -32px; animation: arm-swing 0.52s ease-in-out infinite alternate; }
-.walker-arm-far { stroke: #c9760c; }
+.walker-arm-far { stroke: #2b7cc4; }
 .walker-case { fill: #23a894; }
 .walker-case-line { stroke: #178271; stroke-width: 1; }
 .walker-handle { stroke: #131b3a; stroke-width: 1.6; }
@@ -378,7 +378,7 @@ html:has(.pf) {
 
 /* The same daytime sky in dark and light mode, so the text on it is always dark */
 .scene-picture {
-  --sky: linear-gradient(#7fd3e6, #d9f6f0 85%);
+  --sky: linear-gradient(#58aee8, #b3dcf5 50%, #f3f6ea 78%);
   --text: #131b3a;
   position: relative;
   overflow: hidden;
@@ -448,8 +448,16 @@ html:has(.pf) {
 
 @keyframes region-in { from { transform: translateY(46px); } }
 
-.scene-tree { fill: #14806f; }
-.scene-trunk { fill: #131b3a; }
+.cloud-white { fill: #fff; }
+.cloud-shade { fill: #cfe0ef; }
+.hill-line { fill: none; stroke: #d3efb4; stroke-width: 1.6; stroke-linecap: round; opacity: 0.35; }
+.tree-shadow { fill: #1d4a33; opacity: 0.3; }
+.tree-trunk { fill: #6b4a33; }
+.fir-light { fill: #3a8a5a; }
+.fir-dark { fill: #256643; }
+.oak-dark { fill: #2f7a43; }
+.oak-mid { fill: #4a9a4f; }
+.oak-light { fill: #7cbd62; }
 
 /* Slides from screen 1 (India) to screen 2 (Nürnberg) while the plane flies */
 .scene-world {

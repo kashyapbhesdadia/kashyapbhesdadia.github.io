@@ -8,13 +8,22 @@
 
 /* ---------- Colours ---------- */
 
-.round-frame { fill: none; stroke: #f4f7ff; stroke-width: 7; }
-.round-frame-inner { fill: none; stroke: #a3b4e6; stroke-width: 1.5; }
-.round-frame-side { fill: #8ea2f0; }
-.round-bars { stroke: #f4f7ff; stroke-width: 4; }
-.outside-cloud { fill: #fff; opacity: 0.85; }
-.outside-hill-far { fill: #7ad3c0; }
-.outside-hill { fill: #2fae98; }
+.window-niche { fill: #8ea2f0; }
+.window-white { fill: #e6ebf8; }
+.window-wing { fill: #fbfcff; stroke: #c3cdea; stroke-width: 0.8; }
+.wing-shadow { fill: none; stroke: #6f7fb5; stroke-width: 3; opacity: 0.35; }
+.wing-top { fill: #d3dbef; }
+.glass-edge { fill: rgb(190 222 255 / 0.14); stroke: #9fadd6; stroke-width: 1.2; }
+.tilt-arm { stroke: #8a93a8; stroke-width: 2.4; stroke-linecap: round; }
+.wing-line { fill: none; stroke: #d5ddf2; stroke-width: 1; }
+.pane-shadow { fill: none; stroke: #7f8fc4; stroke-width: 1.6; opacity: 0.7; }
+.window-hinge { fill: #c9d1e4; stroke: #a9b3cf; stroke-width: 0.6; }
+.handle-plate { fill: #b9c1d3; stroke: #8f99b3; stroke-width: 0.6; }
+.handle-lever { fill: none; stroke: #8a93a8; stroke-width: 3.6; stroke-linecap: round; }
+.handle-lever-shadow { fill: none; stroke: #c3cdea; stroke-width: 3.6; stroke-linecap: round; }
+.handle-knob { fill: #a3acc0; }
+.window-sill-top { fill: #ffffff; }
+.window-sill-front { fill: #b9c5e8; }
 .outside-shine { fill: #fff; opacity: 0.18; }
 .soft-shadow { fill: #0b1233; opacity: 0.28; filter: url(#cd-blur); }
 .desk-shadow { fill: #14246e; opacity: 0.4; }
@@ -34,36 +43,43 @@
 .iso-leg .side-top, .iso-leg .side-left { fill: #3a4c9b; }
 .iso-leg .side-right { fill: #202c62; }
 
-.chair-back-side { fill: #a93721; }
-.chair-seam { fill: none; stroke: #c43f29; stroke-width: 1.4; }
-.iso-chair .side-top { fill: #f2664b; }
-.iso-chair .side-left { fill: #cf4a31; }
-.iso-chair .side-right { fill: #a93721; }
-.iso-rest .side-top { fill: #44559f; }
-.iso-rest .side-left { fill: #2f3f80; }
-.iso-rest .side-right { fill: #202c62; }
-.chair-star { fill: none; stroke: #2f3f80; stroke-width: 5; stroke-linecap: round; }
-.chair-wheels { stroke: #131b3a; stroke-width: 6; stroke-linecap: round; }
-.chair-post { stroke: #2f3f80; stroke-width: 7; }
-.chair-post-light { stroke: #6d80cc; stroke-width: 1.6; }
+/* Office chair */
+.mesh-ground { fill: #edf0f6; }
+.mesh-line { fill: none; stroke: #b7bfd0; stroke-width: 0.4; }
+.mesh-panel { fill: url(#chair-mesh); stroke: #17181f; stroke-width: 2.6; stroke-linejoin: round; }
+.mesh-panel.headrest { stroke-width: 1.8; }
+.chair-light { fill: url(#chair-light); }
+.frame-behind { fill: #0d0e13; stroke: #0d0e13; stroke-width: 2.6; stroke-linejoin: round; }
+.lower-panel { fill: #39405a; opacity: 0.28; }
+.chair-lumbar { fill: none; stroke: #17181f; stroke-width: 3.6; stroke-linecap: round; }
+.lumbar-light { fill: none; stroke: #5b6072; stroke-width: 0.8; stroke-linecap: round; }
+.chair-spine { fill: none; stroke: #17181f; stroke-width: 5; stroke-linecap: round; }
+.seat-tray { fill: #17181f; stroke: #17181f; stroke-width: 6; stroke-linejoin: round; }
+.seat-edge { fill: #aeb6c9; stroke: #aeb6c9; stroke-width: 6; stroke-linejoin: round; }
+.seat-top { fill: #eef1f7; stroke: #eef1f7; stroke-width: 6; stroke-linejoin: round; }
+.arm-post { fill: none; stroke: #17181f; stroke-width: 4.4; stroke-linecap: round; }
+.arm-sleeve { fill: none; stroke: #262831; stroke-width: 6.4; stroke-linecap: round; }
+.arm-shine { fill: none; stroke: #6a7085; stroke-width: 0.9; stroke-linecap: round; }
+.pad-side { fill: #0d0e13; stroke: #0d0e13; stroke-width: 3; stroke-linejoin: round; }
+.pad-top { fill: #30333f; stroke: #30333f; stroke-width: 3; stroke-linejoin: round; }
+.chair-star { fill: none; stroke: #17181f; stroke-width: 4.6; stroke-linecap: round; }
+.chair-star-light { fill: none; stroke: #5b6072; stroke-width: 1.1; stroke-linecap: round; }
+.chair-wheels { stroke: #0d0e13; stroke-width: 3.6; stroke-linecap: round; }
+.chair-post { stroke: #8b92a3; stroke-width: 5.4; }
+.chair-post-light { stroke: #dfe3ec; stroke-width: 1.4; }
 
-.trousers { fill: none; stroke: #33448c; stroke-width: 16; }
-.trousers-far { stroke: #26346f; }
-.trousers-light { stroke: #4d61b4; stroke-width: 2.5; }
-.shoe { fill: var(--tomato); }
-.sole { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
-.laces { stroke: #fff; stroke-width: 1.4; stroke-linecap: round; }
+.trousers { fill: none; stroke: #20202a; stroke-width: 16; }
+.trousers-far { stroke: #121218; }
+.trousers-light { stroke: #44444f; stroke-width: 2.5; }
+.shoe { fill: #fff; stroke: #aeb8d8; stroke-width: 1; }
+.sole { fill: none; stroke: #8d99c4; stroke-width: 3; stroke-linecap: round; }
+.laces { stroke: #8d99c4; stroke-width: 1.4; stroke-linecap: round; }
 
-.hood { fill: #d9820f; }
-.hood-front { fill: none; stroke: #ffdb85; stroke-width: 5; stroke-linecap: round; }
-.hood-string { stroke: #fff; stroke-width: 1.5; stroke-linecap: round; }
-.shirt-shade { fill: #c9760c; opacity: 0.3; }
-.shirt-fold { fill: none; stroke: #d9820f; stroke-width: 1.6; stroke-linecap: round; }
-.sleeve-dark { fill: #dd8a17; }
-.sleeve-lit { fill: #f9b53f; }
-.cuff-dark { fill: #a85f06; }
-.cuff { fill: #cf7d10; }
-.chest-shadow { fill: #a85f06; opacity: 0.28; }
+.shirt-shade { fill: #17508c; opacity: 0.3; }
+.sleeve-dark { fill: #2b7cc4; }
+.sleeve-lit { fill: #62b6f5; }
+.cuff-dark { fill: #1d5f9e; }
+.cuff { fill: #3a8fd8; }
 .arm-shadow { fill: #14246e; opacity: 0.35; }
 .palm { fill: #e3ac82; stroke: #e3ac82; stroke-width: 2.5; stroke-linejoin: round; }
 .palm-side { fill: #b9774c; stroke: #b9774c; stroke-width: 2.5; stroke-linejoin: round; }
@@ -88,13 +104,17 @@
 .frame { fill: none; stroke: #131b3a; stroke-width: 1.7; stroke-linecap: round; }
 .glint { stroke: #fff; stroke-width: 1.4; stroke-linecap: round; }
 
-.iso-laptop .side-top { fill: #cdd8f5; }
-.iso-laptop .side-left { fill: #8d9ccb; }
-.iso-laptop .side-right { fill: #7484b6; }
-.keys { fill: none; stroke: #46558f; stroke-width: 2.4; stroke-dasharray: 2.6 1.2; }
-.lid-side { fill: #7f8fc4; }
-.lid-rim { fill: none; stroke: #fff; stroke-width: 1.2; }
-.coder-logo { fill: #5d6894; }
+.mac-body, .mac-lid, .mac-lid-edge { stroke-width: 2.4; stroke-linejoin: round; }
+.mac-body { fill: #dfe2e9; stroke: #dfe2e9; }
+.mac-side { fill: #9da4b3; stroke: #9da4b3; stroke-width: 2.4; stroke-linejoin: round; }
+.mac-well { fill: #14151a; stroke: #14151a; stroke-width: 1; stroke-linejoin: round; }
+.mac-key { fill: #2c2e37; }
+.mac-key-lit { fill: #dcecff; opacity: 0; animation: 13s linear infinite; }
+.mac-trackpad { fill: #d3d7e0; stroke: #b4bac8; stroke-width: 0.7; stroke-linejoin: round; }
+.mac-hinge { fill: #3a3d48; }
+.mac-lid { stroke: #dfe2e9; }
+.mac-lid-edge { fill: #8b92a3; stroke: #8b92a3; }
+.coder-logo { fill: #6c7383; }
 
 .iso-page .side-top { fill: #fff; }
 .iso-page .side-left { fill: #dbe3f8; }
@@ -129,7 +149,7 @@
 .window-bar { fill: #3857e8; }
 .window-tab { fill: #202c5e; }
 .window-title { fill: #dfe6ff; font: 500 6px "Overpass Variable", sans-serif; }
-.code-line, .code-number { font: 6.4px ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+.code-line, .code-number { font: 6.4px ui-monospace, Menlo, Consolas, monospace; white-space: pre; text-rendering: geometricPrecision; }
 .code-number { fill: #5868ab; font-size: 5px; }
 .window-status { fill: var(--teal); }
 .window-shine { fill: #fff; opacity: 0.05; }
@@ -146,39 +166,18 @@
 
 /* ---------- Loops ---------- */
 
-/* Only things with a reason move: typing, the code it writes, a blink,
-   the steam, and a slow float of the window. */
-.coder-window { animation: float 5s ease-in-out infinite alternate; }
-.window-shadow { animation: shadow 5s ease-in-out infinite alternate; }
+/* Only things with a reason move: the hands, a blink, the steam and a small nod.
+   The code window stays still, so its text is sharp at every zoom level. */
 .coder-body { animation: breathe 3s ease-in-out infinite alternate; }
 .coder-head { transform-origin: 152px 90px; transform: rotate(5deg); animation: nod 6s ease-in-out infinite alternate; }
 .coder-eyes { transform-origin: 159px 67px; animation: blink 5s infinite; }
 .glint { opacity: 0.25; }
-.finger-tap { animation: tap 0.24s calc(var(--i) * -0.09s) ease-in-out infinite alternate; }
+.typing-hand, .typing-finger { animation: 13s linear infinite; }
 .coder-steam { animation: steam 3s ease-in-out infinite alternate; }
-.code-cursor { animation: cursor 1.1s steps(1) infinite; }
+.code-cursor.is-idle { animation: cursor 1.1s steps(1) infinite; }
 
-/* The file is typed in 10 seconds, stays for 2, then starts again */
-.code-line { animation: 13s linear infinite; }
-.code-all { animation: file 13s linear infinite; }
-.code-done { animation: done 13s steps(1) infinite; }
-
-@keyframes done { 0% { opacity: 0; } 77.7% { opacity: 1; } }
-@keyframes file { 0% { opacity: 0; } 2%, 93% { opacity: 1; } 97%, 100% { opacity: 0; } }
-@keyframes write-1 { 0%, 3.1% { clip-path: inset(-20% 100% -20% 0); animation-timing-function: steps(20); } 15.4%, 100% { clip-path: inset(-20% 0 -20% 0); } }
-@keyframes write-2 { 0%, 16.9% { clip-path: inset(-20% 100% -20% 0); animation-timing-function: steps(24); } 30.8%, 100% { clip-path: inset(-20% 0 -20% 0); } }
-@keyframes write-3 { 0%, 32.3% { clip-path: inset(-20% 100% -20% 0); animation-timing-function: steps(8); } 37.7%, 100% { clip-path: inset(-20% 0 -20% 0); } }
-@keyframes write-4 { 0%, 39.2% { clip-path: inset(-20% 100% -20% 0); animation-timing-function: steps(11); } 46.2%, 100% { clip-path: inset(-20% 0 -20% 0); } }
-@keyframes write-5 { 0%, 47.7% { clip-path: inset(-20% 100% -20% 0); animation-timing-function: steps(20); } 60.0%, 100% { clip-path: inset(-20% 0 -20% 0); } }
-@keyframes write-6 { 0%, 61.5% { clip-path: inset(-20% 100% -20% 0); animation-timing-function: steps(12); } 69.2%, 100% { clip-path: inset(-20% 0 -20% 0); } }
-@keyframes write-7 { 0%, 70.8% { clip-path: inset(-20% 100% -20% 0); animation-timing-function: steps(2); } 73.8%, 100% { clip-path: inset(-20% 0 -20% 0); } }
-@keyframes write-8 { 0%, 75.4% { clip-path: inset(-20% 100% -20% 0); animation-timing-function: steps(1); } 77.7%, 100% { clip-path: inset(-20% 0 -20% 0); } }
-
-@keyframes float { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
-@keyframes shadow { from { opacity: 0.18; } to { opacity: 0.28; } }
 @keyframes breathe { to { transform: translateY(-1px); } }
 @keyframes nod { from { transform: rotate(4deg); } to { transform: rotate(6.5deg); } }
 @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.1); } }
-@keyframes tap { from { transform: translateY(0.4px); } to { transform: translateY(-1.6px); } }
 @keyframes steam { from { transform: translateY(3px); opacity: 0.2; } to { transform: translateY(-4px); opacity: 0.7; } }
 @keyframes cursor { 50% { opacity: 0; } }

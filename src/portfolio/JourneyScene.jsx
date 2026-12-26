@@ -1,12 +1,16 @@
 import { useState } from "react";
 import Castle from "./Castle";
 import CodingScene from "./CodingScene";
+import { Cloud, SceneryColours, Tree } from "./Scenery";
 
 const ROAD = "M50 350 C95 350 120 312 190 312 C245 312 255 340 330 340";
 const FLIGHT =
   "M434 340 L460 340 C538 340 570 135 690 130 C790 126 770 330 840 330 L872 330";
 
-const TREES = [692, 730, 1108];
+// Trees: x, y, size, kind
+const INDIA_TREES = [[92, 254, 0.42, "oak"], [122, 243, 0.5, "oak"], [152, 242, 0.42, "oak"], [262, 283, 0.4, "oak"], [288, 290, 0.46, "oak"]];
+const HILL_TREES = [[758, 305, 0.4], [778, 296, 0.46], [800, 287, 0.42], [838, 274, 0.42, "oak"], [860, 269, 0.46, "oak"]];
+const ROAD_TREES = [[688, 330, 0.86], [722, 330, 1], [752, 330, 0.8, "oak"], [1107, 330, 0.95]];
 
 // A region name that slides up into view. "x" is its right edge.
 function RegionName({ id, x, region, country }) {
@@ -47,7 +51,6 @@ function Walker({ onArrive }) {
       </g>
       <g className="walker-body">
         <path className="walker-hoodie" d="M-7-32q0-5 5-5h4q5 0 5 5l1 15q-8 2.5-16 0z" />
-        <path className="walker-hood" d="M-6-35q-3 3-1 6 4 0 6-5z" />
         <path className="walker-neck" d="M-2-40h5v4q-2 2-5 0z" />
         <path className="walker-face" d="M-5-47q0-6 6-6 7 0 7 6l1.5 3q.2 1-1.2 1 .2 5-4.8 5.5-6 0-8-4z" />
         <path className="walker-hair" d="M-4.5-41Q-8-46-6-51-3-56 3-55.5 9-55 9-49.5 5-51 2-50 1-48 .5-45-1-47-2-45-2-42-4.5-41z" />
@@ -80,7 +83,7 @@ function House() {
         <g key={x}>
           <path className="house-wall" d={`M${x - 7} 212v-14h14v14z`} />
           <path className="house-dormer" d={`M${x - 10} 199l10-11 10 11z`} />
-          <path className="house-glass" d={`M${x - 3.5} 201h7v8h-7z`} />
+          <path className="house-glass" d={`M${x - 3.8} 200.5h7.6v9h-7.6z`} />
         </g>
       ))}
       <path className="house-ledge" d="M976 222h120v5H976z" />
@@ -95,9 +98,12 @@ function House() {
       {/* Windows, with flower boxes on the first floor */}
       {WINDOWS.map(([x, y, height]) => (
         <g key={`${x}-${y}`}>
-          <rect className="house-frame" x={x - 6} y={y - 1.5} width="12" height={height + 3} />
-          <rect className={(x + y) % 3 ? "house-glass" : "house-glass-dark"} x={x - 4.5} y={y} width="9" height={height} />
-          <path className="house-bars" d={`M${x} ${y}v${height}M${x - 4.5} ${y + 5.5}h9`} />
+          <rect className="house-surround" x={x - 7.5} y={y - 2.5} width="15" height={height + 4.5} />
+          <rect className="house-frame" x={x - 6.2} y={y - 1.2} width="12.4" height={height + 2.4} />
+          {/* One wing with a single pane, like the window at the desk */}
+          <rect className={(x + y) % 3 ? "house-glass" : "house-glass-dark"} x={x - 5} y={y} width="10" height={height} />
+          <path className="house-shine" d={`M${x + 1} ${y}h3L${x - 5} ${y + 12}v-4z`} />
+          <rect className="house-sill" x={x - 7.8} y={y + height + 1.2} width="15.6" height="1.8" />
           {y === 262 && <path className="house-flowers" d={`M${x - 6} 281h12`} />}
           {y === 262 && <path className="house-box" d={`M${x - 6.5} 282h13v3h-13z`} />}
         </g>
@@ -148,17 +154,19 @@ function JourneyScene() {
         role="img"
         aria-label="In Gujarat, India, a bus drives from Rajkot through Nadiad to Ahmedabad. A plane takes off there and lands in Nürnberg in Bavaria, Germany, where a person walks into a house."
       >
+        <SceneryColours id="trip" />
         <g className="scene-zoom">
-        <circle className="scene-sun" cx="100" cy="96" r="44" />
+        <circle fill="url(#trip-glow)" cx="100" cy="96" r="92" />
+        <circle className="scene-sun" cx="100" cy="96" r="38" />
 
         {/* Clouds slide more slowly than the ground, so they look far away */}
         <g className="scene-sky">
           <g className="scene-cloud">
-            <path d="M230 90a20 20 0 0 1 38-9 17 17 0 0 1 28 9 13 13 0 0 1 0 26h-62a13 13 0 0 1-4-26Z" />
+            <Cloud x={265} y={100} />
           </g>
           <g className="scene-cloud scene-cloud-slow">
-            <path d="M430 150a16 16 0 0 1 30-7 14 14 0 0 1 23 7 11 11 0 0 1 0 21h-50a11 11 0 0 1-3-21Z" />
-            <path d="M620 80a20 20 0 0 1 38-9 17 17 0 0 1 28 9 13 13 0 0 1 0 26h-62a13 13 0 0 1-4-26Z" />
+            <Cloud x={458} y={160} size={0.75} />
+            <Cloud x={655} y={92} />
           </g>
         </g>
 
@@ -167,21 +175,20 @@ function JourneyScene() {
           <path className="scene-wave" d="M556 420q9-8 18 0t18 0 18 0M572 442q9-8 18 0t18 0" />
 
           {/* Screen 1: India */}
-          <path className="scene-hill-back" d="M0 290 C70 215 150 215 220 265 S340 270 420 345 V460 H0Z" />
+          <path fill="url(#trip-hill)" d="M0 290 C70 215 150 215 220 265 S340 270 420 345 V460 H0Z" />
+          <path className="hill-line" d="M0 312C70 246 150 244 226 290M60 262C100 236 150 238 190 262" />
+          {INDIA_TREES.map(([x, y, size, kind]) => <Tree key={x} x={x} y={y} size={size} kind={kind} />)}
           <path className="scene-land" d={`M0 350 L50 350 ${ROAD.slice(7)} L512 340 C532 348 524 420 540 460 H0Z`} />
           <path className="scene-road" d={`M0 350 L50 350 ${ROAD.slice(7)} L512 340`} />
 
           {/* Screen 2: Nürnberg */}
-          <g transform="translate(878 280) scale(0.66)"><Castle /></g>
-          <path className="scene-hill-back" d="M680 335 C760 240 840 250 910 275 S1040 190 1120 220 V460 H680Z" />
-          {TREES.map((x) => (
-            <g key={x} className="scene-tree">
-              <path className="scene-trunk" d={`M${x - 3} 330v-20h6v20z`} />
-              <path d={`M${x - 17} 314l17-46 17 46z`} />
-            </g>
-          ))}
+          <g transform="translate(878 270) scale(0.66)"><Castle /></g>
+          <path fill="url(#trip-hill)" d="M672 332C745 318 802 262 915 264S1075 262 1120 276V400H672Z" />
+          <path className="hill-line" d="M690 336C770 316 830 286 930 288M790 322C850 304 900 302 980 306" />
+          {HILL_TREES.map(([x, y, size, kind]) => <Tree key={x} x={x} y={y} size={size} kind={kind} />)}
           <path className="scene-land" d="M636 460 C654 410 640 338 664 330 H1120 V460Z" />
           <path className="scene-road" d="M664 330 H1120" />
+          {ROAD_TREES.map(([x, y, size, kind]) => <Tree key={x} x={x} y={y} size={size} kind={kind} />)}
           <House />
 
           <path className="scene-flight" d={FLIGHT} />
