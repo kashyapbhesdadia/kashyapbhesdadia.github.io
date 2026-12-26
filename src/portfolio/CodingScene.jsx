@@ -1,10 +1,11 @@
 import "./coding.css";
 import Box from "./Box";
-import Castle from "./Castle";
+import Castle, { CastleShadow } from "./Castle";
 import { ChairArmrest, ChairBack } from "./Chair";
 import { Cloud, SceneryColours, SkyLights, Tree } from "./Scenery";
 import TypedCode from "./TypedCode";
 import { points } from "./iso";
+import { DeskShadows, FloorShadows } from "./Shadows";
 import { MacbookBase, MacbookLid } from "./Macbook";
 import { FINGERS, HANDS, onHand, TYPING_STYLES } from "./typing";
 
@@ -179,8 +180,6 @@ function Hand({ hand }) {
 function Arms() {
   return (
     <g>
-      <polygon className="arm-shadow" points={points([0, 26, 79], [28, 35, 79], [28, 47, 79], [0, 38, 79])} />
-      <polygon className="arm-shadow" points={points([0, 72, 79], [28, 64, 79], [28, 76, 79], [0, 88, 79])} />
       <path className="sleeve-dark" d="M190.2 144L204.5 162 214 152.5 200.7 138z" />
       <path className="sleeve-lit" d="M199 135Q200.5 140 203.5 143L212.3 151.8 205.6 159.2 191.5 144Q190.5 142 190.7 135z" />
       <Cuff {...FAR} />
@@ -193,31 +192,34 @@ function Arms() {
   );
 }
 
+const SUN_X = 214; // where the sun and moon are, from left to right
+
 // A German tilt-and-turn window ("Dreh-Kipp-Fenster"): one wing with one handle.
 // Handle down: closed. Handle sideways: it opens like a door.
 // Handle up, as here: the top of the wing leans into the room to let fresh air in.
 function TiltTurnWindow() {
-  // The leaning wing, from its top left corner clockwise, and the glass inside it
-  const wing = "M68 30H256L252 160H72Z";
-  const glass = "M81 42H243L239.5 148H84.5Z";
+  // The wing, from its top left corner clockwise, and the glass inside it
+  const wing = "M70 30H254V160H70Z";
+  const glass = "M83 42H241V148H83Z";
   return (
     <g>
       <clipPath id="cd-opening"><rect x="73" y="13" width="178" height="147" /></clipPath>
-      <path className="window-niche" d="M60 1h194v164H60z" />
+      <path className="window-niche" d="M60 1H254L259 5V165H60z" />
       <rect className="window-white" x="65" y="5" width="194" height="160" rx="1.5" />
 
       {/* Outside: the same hill and castle as in the journey */}
       <g clipPath="url(#cd-opening)">
         <rect fill="url(#desk-sky)" x="73" y="13" width="178" height="147" />
-        <SkyLights id="desk" x={214} y={57.7} size={0.965} />
+        <SkyLights id="desk" x={SUN_X} y={57.7} size={0.965} />
         <Cloud x={106} y={72} size={0.44} />
         <g transform="translate(184 132) scale(0.44)"><Castle /></g>
         <path fill="url(#desk-hill)" d="M60 158C100 150 130 127 192 127S246 126 262 131V170H60z" />
         <path className="hill-line" d="M84 154C120 142 150 137 200 139" />
-        <Tree x={90} y={152} size={0.62} />
-        <Tree x={105} y={149} size={0.74} />
-        <Tree x={118} y={144} size={0.5} kind="oak" />
-        <Tree x={178} y={131} size={0.3} kind="oak" />
+        <g transform="translate(184 131) scale(0.44)"><CastleShadow /></g>
+        <Tree x={90} y={152} size={0.62} sun={SUN_X} />
+        <Tree x={105} y={149} size={0.74} sun={SUN_X} />
+        <Tree x={118} y={144} size={0.5} kind="oak" sun={SUN_X} />
+        <Tree x={178} y={131} size={0.3} kind="oak" sun={SUN_X} />
       </g>
       <path className="pane-shadow" d="M73 160V13h178" />
 
@@ -225,10 +227,10 @@ function TiltTurnWindow() {
       <path className="tilt-arm" d="M214 14L226 27" />
 
       {/* The wing: its upper edge, its frame around the glass, and light on the glass */}
-      <path className="wing-shadow" d="M66 33H258L254 164H70z" fillRule="evenodd" />
-      <path className="wing-top" d="M71 24H253L256 30H68z" />
+      <path className="wing-shadow" d="M68.5 33V163.5H255.5V33" />
+      <path className="wing-top" d="M73 24H251L254 30H70z" />
       <path className="window-wing" fillRule="evenodd" d={wing + glass} />
-      <path className="wing-line" d="M77.5 38.5H246.5L242.5 151.5H81.5Z" />
+      <path className="wing-line" d="M79.5 38.5H244.5V151.5H79.5Z" />
       <path className="glass-edge" d={glass} />
       <clipPath id="cd-glass"><path d={glass} /></clipPath>
       <path className="outside-shine" clipPath="url(#cd-glass)" d="M118 40h26L84 142V96zM156 40h9L98 150h-9z" />
@@ -245,6 +247,10 @@ function TiltTurnWindow() {
   );
 }
 
+// The lamp's arm and shade, used for the lamp and again for its shadow
+const LAMP_ARM = "M272 121L283 88 262 66";
+const LAMP_SHADE = "M254 58q6-6 13-1l5 5-13 21q-15-3-21-14z";
+
 function CodingScene() {
   return (
     <svg className="coder" viewBox="0 0 540 380" role="img" aria-label="A person with glasses coding on a laptop at a desk, with a code window floating beside them">
@@ -259,6 +265,35 @@ function CodingScene() {
         <Gradient id="screen" from="#202c5e" to="#0d1430" />
         <Gradient id="rim" from="#ffa792" to="#d14b33" flat />
         <Gradient id="lamp" from="#ffd264" to="#e8941a" />
+        {/* Night in the room: clear around the lamp and darker the further away it gets */}
+        <radialGradient id="cd-night" gradientUnits="userSpaceOnUse" cx="236" cy="122" r="215">
+          <stop offset="0.14" stopColor="#050819" stopOpacity="0" />
+          <stop offset="0.36" stopColor="#050819" stopOpacity="0.36" />
+          <stop offset="0.65" stopColor="#050819" stopOpacity="0.64" />
+          <stop offset="1" stopColor="#050819" stopOpacity="0.72" />
+        </radialGradient>
+        {/* The desk top faces the lamp, so it keeps more light than the room */}
+        <mask id="cd-night-mask" maskUnits="userSpaceOnUse" x="-20" y="-30" width="600" height="520">
+          <rect fill="#fff" x="-20" y="-30" width="600" height="520" />
+          <polygon fill="#777" points={points([-2, -52, 79], [84, -52, 79], [84, 142, 79], [-2, 142, 79])} />
+        </mask>
+        <linearGradient id="cd-beam" gradientUnits="userSpaceOnUse" x1="248" y1="76" x2="222" y2="152">
+          <stop offset="0" stopColor="#fff3c4" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#ffe08a" stopOpacity="0.12" />
+        </linearGradient>
+        <radialGradient id="cd-halo">
+          <stop offset="0" stopColor="#fff3c4" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#ffdf8a" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="cd-shadow-line" gradientUnits="userSpaceOnUse" x1="276" y1="126" x2="295" y2="166">
+          <stop offset="0.3" stopColor="#fff" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0.45" />
+        </linearGradient>
+        <mask id="cd-shadow-fade" maskUnits="userSpaceOnUse" x="250" y="110" width="80" height="70">
+          <rect fill="url(#cd-shadow-line)" x="250" y="110" width="80" height="70" />
+        </mask>
+        <filter id="cd-shadow-desk" filterUnits="userSpaceOnUse" x="80" y="90" width="280" height="190"><feGaussianBlur stdDeviation="0.8" /></filter>
+        <filter id="cd-shadow-floor" filterUnits="userSpaceOnUse" x="-20" y="-30" width="600" height="520"><feGaussianBlur stdDeviation="2" /></filter>
         <filter id="cd-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" /></filter>
       </defs>
 
@@ -269,8 +304,7 @@ function CodingScene() {
       <polygon fill="url(#cd-rug)" points={points([-66, -64, 0], [110, -64, 0], [110, 158, 0], [-66, 158, 0])} />
       <polygon className="rug-line" points={points([-56, -54, 0], [100, -54, 0], [100, 148, 0], [-56, 148, 0])} />
       <polygon className="rug-line rug-line-thin" points={points([-50, -48, 0], [94, -48, 0], [94, 142, 0], [-50, 142, 0])} />
-      <polygon className="soft-shadow" points={points([6, -44, 0], [96, -44, 0], [96, 140, 0], [6, 140, 0])} />
-      <ellipse className="soft-shadow" cx="150" cy="238" rx="44" ry="20" />
+      <FloorShadows />
 
       <ChairBack />
 
@@ -299,19 +333,23 @@ function CodingScene() {
       <Box name="leg" x={8} y={133} z={12} w={66} d={4} h={4} />
       <Box name="desk" x={-2} y={-52} z={72} w={86} d={194} h={7} />
       <polyline className="desk-shine" points={points([84, -52, 79], [84, 142, 79], [-2, 142, 79])} />
-      <polygon className="desk-mat" points={points([13, 23, 79], [78, 23, 79], [78, 87, 79], [13, 87, 79])} />
 
-      {/* Lamp and its light */}
-      <ellipse className="lamp-light" cx="246" cy="146" rx="26" ry="11" />
+      {/* Lamp and its light. It is off by day and on at night (see coding.css). */}
+      <clipPath id="cd-desk-top"><polygon points={points([-2, -52, 79], [84, -52, 79], [84, 142, 79], [-2, 142, 79])} /></clipPath>
+      <g clipPath="url(#cd-desk-top)">
+        <ellipse className="lamp-light" cx="230" cy="147" rx="50" ry="25" />
+      </g>
+      <DeskShadows arm={LAMP_ARM} shade={LAMP_SHADE} />
       <ellipse className="lamp-base-side" cx="272" cy="125" rx="12" ry="6" />
       <ellipse className="lamp-base" cx="272" cy="122" rx="12" ry="6" />
-      <path className="lamp-arm" d="M272 121L283 88 262 66" />
+      <path className="lamp-arm" d={LAMP_ARM} />
       <circle className="lamp-joint" cx="283" cy="88" r="3.5" />
-      <path fill="url(#cd-lamp)" d="M254 58q6-6 13-1l5 5-13 21q-15-3-21-14z" />
+      <path fill="url(#cd-lamp)" d={LAMP_SHADE} />
+      <path className="lamp-beam" fill="url(#cd-beam)" d="M238 69L200 138Q222 160 258 148L259 83z" />
+      <circle className="lamp-halo" fill="url(#cd-halo)" cx="247" cy="78" r="40" />
       <path className="lamp-bulb" d="M238 69q9 2 21 14-15 1-21-14z" />
 
       {/* Notebook and pen, beside the far hand */}
-      <polygon className="desk-shadow" points={points([10, -10, 79], [34, -10, 79], [34, 17, 79], [10, 17, 79])} />
       <Box name="teal" x={7} y={-13} z={79} w={24} d={28} h={1} />
       <Box name="page" x={8} y={-12} z={80} w={22} d={26} h={1.8} />
       {[14, 18, 22, 26].map((x, i) => (
@@ -320,9 +358,13 @@ function CodingScene() {
       {[-10, -7, -4, -1, 2, 5, 8, 11].map((y) => (
         <polyline key={y} className="spiral" points={points([10, y, 82], [9, y, 83.6], [7.4, y, 83.4], [6.8, y, 81])} />
       ))}
-      <polyline className="pen-shadow" points={points([14, 9, 82], [29, -8, 82])} />
+      <polyline className="pen-shadow by-day" points={points([14.5, 9.5, 82], [29.5, -7.5, 82])} />
+      <polyline className="pen-shadow at-night" points={points([13.8, 10.8, 82], [29, -6.6, 82])} />
       <polyline className="pen" points={points([13, 9, 83.5], [28, -8, 83.5])} />
       <polyline className="pen-tip" points={points([28, -8, 83.5], [30, -10.2, 83])} />
+
+      {/* The lamp also lights the notebook */}
+      <g clipPath="url(#cd-desk-top)"><ellipse className="lamp-light lamp-light-top" cx="234" cy="143" rx="32" ry="16" /></g>
 
       <MacbookBase />
       <Arms />
@@ -330,7 +372,6 @@ function CodingScene() {
 
       {/* Coffee */}
       <g transform="translate(14 18)">
-      <ellipse className="desk-shadow" cx="150" cy="214" rx="16" ry="6" />
       <path className="coder-steam" d="M141 180q-5-6 0-12t0-12M149 180q-5-6 0-12t0-12" />
       <path className="cup" d="M133 187h24l-3.5 25q-8.5 5-17 0z" />
       <path className="cup-shade" d="M149 187h8l-3.5 25q-3 2-6 2.5z" />
@@ -340,6 +381,8 @@ function CodingScene() {
       <ellipse className="cup-lid-top" cx="145" cy="184" rx="9" ry="3" />
       </g>
 
+      {/* Covers the whole room. The code window is drawn after it, because its screen glows. */}
+      <rect className="room-night" fill="url(#cd-night)" mask="url(#cd-night-mask)" x="-20" y="-30" width="600" height="520" />
 
       <CodeWindow />
       <g className="coder-badge">

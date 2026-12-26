@@ -20,10 +20,21 @@ export function Cloud({ x, y, size = 1 }) {
 }
 
 // A tree about 60 high, standing on x, y. "fir" is pointed, "oak" is round.
-export function Tree({ x, y, size = 1, kind = "fir" }) {
+// "sun" is how far right the sun or moon is. It is behind the trees, so their shadows
+// fall towards us and away from it. Trees at the road have no ground in front of them.
+export function Tree({ x, y, size = 1, kind = "fir", sun }) {
+  const lean = sun === undefined ? 0 : Math.max(-0.7, Math.min(0.7, (x - sun) / 160));
   return (
     <g transform={`translate(${x} ${y}) scale(${size})`}>
-      <ellipse className="tree-shadow" cx="4" cy="0.5" rx="17" ry="2.6" />
+      {sun === undefined ? (
+        <ellipse className="hill-shadow" cx="0" cy="0.5" rx="15" ry="2.4" />
+      ) : (
+        <path
+          className="hill-shadow"
+          transform={`matrix(1 0 ${-lean} -0.34 0 0)`}
+          d={kind === "fir" ? "M-3 0V-9H-19L0 -64 19 -9H3V0z" : "M-3 0V-20C-34 -20 -28 -54 0 -55S34 -20 3 -20V0z"}
+        />
+      )}
       {kind === "fir" ? (
         <>
           <path className="tree-trunk" d="M-2.6 0v-12h5.2v12z" />

@@ -1,7 +1,10 @@
 import { useState } from "react";
-import Castle from "./Castle";
+import Castle, { CastleShadow } from "./Castle";
 import CodingScene from "./CodingScene";
 import { Cloud, SceneryColours, SkyLights, Tree } from "./Scenery";
+
+const SUN_X = 363; // where the sun and moon are, from left to right
+const SLIDE = 560; // how far the picture slides from India to Germany
 
 const ROAD = "M50 350 C95 350 120 312 190 312 C245 312 255 340 330 340";
 const FLIGHT =
@@ -156,7 +159,7 @@ function JourneyScene() {
       >
         <SceneryColours id="trip" />
         <g className="scene-zoom">
-        <SkyLights id="trip" x={363} y={158} size={1.45} />
+        <SkyLights id="trip" x={SUN_X} y={158} size={1.45} />
 
         {/* Clouds slide more slowly than the ground, so they look far away */}
         <g className="scene-sky">
@@ -176,7 +179,7 @@ function JourneyScene() {
           {/* Screen 1: India */}
           <path fill="url(#trip-hill)" d="M0 290 C70 215 150 215 220 265 S340 270 420 345 V460 H0Z" />
           <path className="hill-line" d="M0 312C70 246 150 244 226 290M60 262C100 236 150 238 190 262" />
-          {INDIA_TREES.map(([x, y, size, kind]) => <Tree key={x} x={x} y={y} size={size} kind={kind} />)}
+          {INDIA_TREES.map(([x, y, size, kind]) => <Tree key={x} x={x} y={y} size={size} kind={kind} sun={SUN_X} />)}
           <path className="scene-land" d={`M0 350 L50 350 ${ROAD.slice(7)} L512 340 C532 348 524 420 540 460 H0Z`} />
           <path className="scene-road" d={`M0 350 L50 350 ${ROAD.slice(7)} L512 340`} />
 
@@ -184,7 +187,8 @@ function JourneyScene() {
           <g transform="translate(878 270) scale(0.66)"><Castle /></g>
           <path fill="url(#trip-hill)" d="M672 332C745 318 802 262 915 264S1075 262 1120 276V400H672Z" />
           <path className="hill-line" d="M690 336C770 316 830 286 930 288M790 322C850 304 900 302 980 306" />
-          {HILL_TREES.map(([x, y, size, kind]) => <Tree key={x} x={x} y={y} size={size} kind={kind} />)}
+          <g transform="translate(878 268) scale(0.66)"><CastleShadow /></g>
+          {HILL_TREES.map(([x, y, size, kind]) => <Tree key={x} x={x} y={y} size={size} kind={kind} sun={SUN_X + SLIDE} />)}
           <path className="scene-land" d="M636 460 C654 410 640 338 664 330 H1120 V460Z" />
           <path className="scene-road" d="M664 330 H1120" />
           {ROAD_TREES.map(([x, y, size, kind]) => <Tree key={x} x={x} y={y} size={size} kind={kind} />)}

@@ -10,7 +10,6 @@ const keyShape = (x, y, depth, width) => points([x, y, TOP], [x + depth, y, TOP]
 export function MacbookBase() {
   return (
     <g>
-      <polygon className="desk-shadow" points={points([22, 28, 79], [74, 28, 79], [74, 87, 79], [22, 87, 79])} />
       <polygon className="mac-side" points={points([19, 81, 80.6], [57, 81, 80.6], [57, 81, 79.2], [19, 81, 79.2])} />
       <polygon className="mac-body" points={points([19, 29, TOP], [57, 29, TOP], [57, 81, TOP], [19, 81, TOP])} />
       <polygon className="mac-well" points={points([35.4, 33.2, TOP], [54.6, 33.2, TOP], [54.6, 76.4, TOP], [35.4, 76.4, TOP])} />

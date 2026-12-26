@@ -55,4 +55,15 @@ function Castle() {
   );
 }
 
+// The outline of the castle laid down on the hill in front of it, as the sun is behind it
+export function CastleShadow() {
+  return (
+    <path
+      className="hill-shadow"
+      transform="scale(1 -0.17)"
+      d="M-6 0V-30L12 -40V-108L26 -146 40 -108V-66L57 -86H108L122 -118 136 -84 150 -46 156 -28V0z"
+    />
+  );
+}
+
 export default Castle;

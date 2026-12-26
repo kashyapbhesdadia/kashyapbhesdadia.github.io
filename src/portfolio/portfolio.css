@@ -388,6 +388,16 @@ html:has(.pf) {
   transition: --sky-top 0.9s, --sky-middle 0.9s, --sky-low 0.9s, --hill-top 0.9s, --hill-middle 0.9s, --hill-bottom 0.9s;
 }
 
+/* A thin edge, because the dark room is almost the colour of the page */
+[data-theme="dark"] .scene-picture::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+
 .scene-zoom { transform-origin: 476px 312px; }
 .is-arriving .scene-zoom { animation: zoom-home 1.2s ease-in both; }
 .is-home .scene-trip { visibility: hidden; }
@@ -454,7 +464,7 @@ html:has(.pf) {
 .cloud-white { fill: #fff; }
 .cloud-shade { fill: #cfe0ef; }
 .hill-line { fill: none; stroke: #d3efb4; stroke-width: 1.6; stroke-linecap: round; opacity: 0.35; }
-.tree-shadow { fill: #1d4a33; opacity: 0.3; }
+.hill-shadow { fill: #12382c; opacity: 0.34; transition: opacity 0.9s; }
 .tree-trunk { fill: #6b4a33; }
 .fir-light { fill: #3a8a5a; }
 .fir-dark { fill: #256643; }
@@ -513,6 +523,7 @@ html:has(.pf) {
   .cloud-white { fill: #7482bd; }
   .cloud-shade { fill: #55639f; }
   .hill-line { opacity: 0.18; }
+  .hill-shadow { opacity: 0.45; }
   .scene-land { fill: #2743b8; }
   .scene-sea { fill: #2b609f; }
 

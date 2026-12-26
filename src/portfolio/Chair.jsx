@@ -1,4 +1,4 @@
-import { iso, points } from "./iso";
+import { castOn, iso, points } from "./iso";
 
 // An ergonomic office chair: slim black frame, light mesh, a separate lower back
 // section, a headrest that wraps around the head, and slim armrests.
@@ -25,19 +25,21 @@ function smooth(positions, closed = false) {
 const BACK = [[54, -47, 15], [60, -44.5, 17.5], [70, -42.5, 18.5], [80, -43, 19.5], [94, -46, 21.5], [108, -50, 23], [120, -54, 23], [127, -56.5, 20.5], [130.5, -58, 14]];
 
 const side = (rows, sign, shift = 0) => rows.map(([z, x, half]) => [x + shift, MIDDLE + sign * half, z]);
-const outline = (rows, shift = 0) => smooth([...side(rows, 1, shift), ...side(rows, -1, shift).reverse()], true);
+const around = (rows, shift = 0) => [...side(rows, 1, shift), ...side(rows, -1, shift).reverse()];
+const outline = (rows, shift = 0) => smooth(around(rows, shift), true);
 
 const LOWER = [[54, -47, 15], [60, -44.5, 17.5], [70, -42.5, 18.5], [76, -42.6, 18.8]];
 const LUMBAR = [-19.3, -10, 0, 10, 19.3].map((offset) => [-42.8 - offset ** 2 / 130 + 2.5, MIDDLE + offset, 78 - (1 - (offset / 19.3) ** 2) * 3]);
 
 // The headrest bends forward at both ends
-const headrest = (shift = 0) => {
+const headrestShape = (shift = 0) => {
   const place = (offset, z) => [-60 + offset ** 2 / 26 + shift, MIDDLE + offset, z + 4.5];
-  return smooth([
+  return [
     place(-13, 139), place(-5, 136.5), place(5, 136.5), place(13, 139), place(16, 145),
     place(14, 152), place(5, 154.5), place(-5, 154.5), place(-14, 152), place(-16, 145),
-  ], true);
+  ];
 };
+const headrest = (shift) => smooth(headrestShape(shift), true);
 
 // One armrest: a curved arm from under the seat, a sleeve to adjust it, and a soft pad
 function Armrest({ y, out }) {
@@ -54,7 +56,26 @@ function Armrest({ y, out }) {
   );
 }
 
-const seat = (z, grow = 0) => points([-52 - grow, 32 - grow, z], [-8 + grow, 30 - grow, z], [-4 + grow, 55, z], [-8 + grow, 80 + grow, z], [-52 - grow, 78 + grow, z]);
+const seatShape = (z, grow = 0) => [[-52 - grow, 32 - grow, z], [-8 + grow, 30 - grow, z], [-4 + grow, 55, z], [-8 + grow, 80 + grow, z], [-52 - grow, 78 + grow, z]];
+const seat = (z, grow) => points(...seatShape(z, grow));
+
+const STAR = "M151 234l-30 6M151 234l27 10M151 234l-10 20M151 234l22-7M151 234l-20-9";
+
+// The whole chair as a shadow on the floor. Its wheels stand 15 lower than the seat's own
+// zero height, so that is where the shadow lands.
+export function ChairShadow() {
+  const cast = castOn(-15);
+  return (
+    <g>
+      <path className="shadow-star" d={STAR} transform="translate(4 8)" />
+      <path className="shadow-post" d={smooth([[-30, MIDDLE, -8], [-30, MIDDLE, 40]].map(cast))} />
+      <polygon points={points(...seatShape(43, 2).map(cast))} />
+      <path className="shadow-post" d={smooth([[-53, MIDDLE, 44], [-58, MIDDLE, 70], [-64, MIDDLE, 144]].map(cast))} />
+      <path d={smooth(around(BACK).map(cast), true)} />
+      <path d={smooth(headrestShape().map(cast), true)} />
+    </g>
+  );
+}
 
 // Base, seat, backrest and headrest, all behind the person
 export function ChairBack() {
@@ -74,7 +95,7 @@ export function ChairBack() {
       </defs>
 
       {/* Five-star base with double wheels, and the gas spring */}
-      <path className="chair-star" d="M151 234l-30 6M151 234l27 10M151 234l-10 20M151 234l22-7M151 234l-20-9" />
+      <path className="chair-star" d={STAR} />
       <path className="chair-star-light" d="M149 233l-26 5M152 233l23 8.5M150 235l-8 16" />
       <path className="chair-wheels" d="M119 243.5v2.5M123 243.5v2.5M176 247.5v2.5M180 247.5v2.5M139 257.5v2.5M143 257.5v2.5M173 229.5v2M131 227.5v2" />
       <path className="chair-post" d="M151 198v35" />
