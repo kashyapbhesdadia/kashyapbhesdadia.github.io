@@ -1,9 +1,41 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { navLinks, profile } from "./data";
+
+const sectionIds = [...navLinks.map((link) => link.id), "contact"];
+
+// The current section is the last one that has scrolled past the upper part of the screen.
+// Above the first section there is none.
+function findCurrentSection() {
+  const { scrollHeight, clientHeight } = document.documentElement;
+  const atBottom = window.scrollY > 0 && window.scrollY + clientHeight >= scrollHeight - 2;
+  if (atBottom) return sectionIds.at(-1);
+
+  const line = clientHeight * 0.3;
+  return sectionIds.findLast((id) => document.getElementById(id)?.getBoundingClientRect().top <= line);
+}
+
+function useCurrentSection() {
+  const [current, setCurrent] = useState();
+
+  useEffect(() => {
+    const update = () => setCurrent(findCurrentSection());
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return current;
+}
 
 function Header({ theme, onToggleTheme }) {
   const [open, setOpen] = useState(false);
+  const current = useCurrentSection();
   const close = () => setOpen(false);
+  const markCurrent = (id) => (id === current ? "location" : undefined);
 
   return (
     <header className="header">
@@ -15,11 +47,11 @@ function Header({ theme, onToggleTheme }) {
 
         <nav id="main-nav" className={open ? "nav is-open" : "nav"} aria-label="Main">
           {navLinks.map((link) => (
-            <a key={link.id} href={`#${link.id}`} onClick={close}>
+            <a key={link.id} href={`#${link.id}`} onClick={close} aria-current={markCurrent(link.id)}>
               {link.label}
             </a>
           ))}
-          <a className="nav-contact" href="#contact" onClick={close}>
+          <a href="#contact" onClick={close} aria-current={markCurrent("contact")}>
             Contact
           </a>
         </nav>

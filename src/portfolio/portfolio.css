@@ -212,13 +212,10 @@ html:has(.pf) {
   background: var(--band);
 }
 
-.pf .nav .nav-contact {
+/* The section on screen right now */
+.pf .nav a[aria-current] {
   background: var(--marigold);
   color: var(--on-color);
-}
-
-.pf .nav .nav-contact:hover {
-  background: var(--tomato);
 }
 
 .icon-button {
@@ -293,7 +290,6 @@ html:has(.pf) {
   font-weight: 650;
 }
 
-.scene-sun { fill: #ffd34d; }
 .scene-cloud { animation: drift 14s ease-in-out infinite alternate; }
 .scene-cloud-slow { animation-duration: 22s; }
 .scene-land { fill: var(--cobalt); }
@@ -376,13 +372,20 @@ html:has(.pf) {
 .walker-handle { stroke: #131b3a; stroke-width: 1.6; }
 .walker-wheel { fill: #131b3a; }
 
-/* The same daytime sky in dark and light mode, so the text on it is always dark */
+/* Daytime. The night colours are under "Day and night" below. */
 .scene-picture {
-  --sky: linear-gradient(#58aee8, #b3dcf5 50%, #f3f6ea 78%);
+  --sky-top: #58aee8;
+  --sky-middle: #b3dcf5;
+  --sky-low: #f3f6ea;
+  --hill-top: #93cc74;
+  --hill-middle: #5fac60;
+  --hill-bottom: #2f7d55;
+  --sky: linear-gradient(var(--sky-top), var(--sky-middle) 50%, var(--sky-low) 78%);
   --text: #131b3a;
   position: relative;
   overflow: hidden;
   border-radius: 28px;
+  transition: --sky-top 0.9s, --sky-middle 0.9s, --sky-low 0.9s, --hill-top 0.9s, --hill-middle 0.9s, --hill-bottom 0.9s;
 }
 
 .scene-zoom { transform-origin: 476px 312px; }
@@ -458,6 +461,87 @@ html:has(.pf) {
 .oak-dark { fill: #2f7a43; }
 .oak-mid { fill: #4a9a4f; }
 .oak-light { fill: #7cbd62; }
+
+/* ---------- Day and night ---------- */
+
+/* Light mode is day and dark mode is night, in the journey and in the window at the desk.
+   Registering the colours lets the browser fade between them. */
+@property --sky-top { syntax: "<color>"; inherits: true; initial-value: #58aee8; }
+@property --sky-middle { syntax: "<color>"; inherits: true; initial-value: #b3dcf5; }
+@property --sky-low { syntax: "<color>"; inherits: true; initial-value: #f3f6ea; }
+@property --hill-top { syntax: "<color>"; inherits: true; initial-value: #93cc74; }
+@property --hill-middle { syntax: "<color>"; inherits: true; initial-value: #5fac60; }
+@property --hill-bottom { syntax: "<color>"; inherits: true; initial-value: #2f7d55; }
+
+.sky-top { stop-color: var(--sky-top); }
+.sky-middle { stop-color: var(--sky-middle); }
+.sky-low { stop-color: var(--sky-low); }
+.hill-top { stop-color: var(--hill-top); }
+.hill-middle { stop-color: var(--hill-middle); }
+.hill-bottom { stop-color: var(--hill-bottom); }
+
+.sun-disc { fill: #ffd34d; }
+.moon-disc { fill: #f6f3df; }
+.moon-crater { fill: #d8d5c3; }
+.sky-stars { fill: #fff; opacity: 0; transition: opacity 0.9s; }
+.sky-sun, .sky-moon { transition: transform 0.9s ease-in-out, opacity 0.7s; }
+.sky-moon { opacity: 0; transform: translateY(70px); }
+.star-twinkle { animation: twinkle 3.5s ease-in-out infinite alternate; }
+
+@keyframes twinkle { from { opacity: 1; } to { opacity: 0.3; } }
+
+.scene-land, .scene-sea,
+.scene-picture :is([class^="cloud-"], [class^="fir-"], [class^="oak-"], [class^="castle-"], [class^="house-"]) {
+  transition: fill 0.9s;
+}
+
+[data-theme="dark"] .scene-picture {
+  --sky-top: #0f1848;
+  --sky-middle: #283a80;
+  --sky-low: #5d68a8;
+  --hill-top: #4b8468;
+  --hill-middle: #2f6455;
+  --hill-bottom: #1b4145;
+  --text: #eef2ff;
+}
+
+[data-theme="dark"] {
+  .sky-stars { opacity: 1; }
+  .sky-sun { opacity: 0; transform: translateY(70px); }
+  .sky-moon { opacity: 1; transform: none; }
+
+  .cloud-white { fill: #7482bd; }
+  .cloud-shade { fill: #55639f; }
+  .hill-line { opacity: 0.18; }
+  .scene-land { fill: #2743b8; }
+  .scene-sea { fill: #2b609f; }
+
+  .tree-trunk { fill: #40333a; }
+  .fir-light { fill: #28604f; }
+  .fir-dark { fill: #1a453f; }
+  .oak-dark { fill: #1f5040; }
+  .oak-mid { fill: #306a4c; }
+  .oak-light { fill: #4b8560; }
+
+  .castle-stone { fill: #9a7e74; }
+  .castle-plaster { fill: #b3a5a4; }
+  .castle-ledge { fill: #ac9791; }
+  .castle-light { fill: #b39d95; }
+  .castle-wall { fill: #87695f; }
+  .castle-support { fill: #785b54; }
+  .castle-rock { fill: #6c5150; }
+  .castle-roof { fill: #8c3f42; }
+  .castle-roof-dark { fill: #6b2f37; }
+  .castle-window { fill: #ffd98a; }
+
+  .house-wall { fill: #baa598; }
+  .house-stone { fill: #97806f; }
+  .house-ledge, .house-arch { fill: #c9bdb5; }
+  .house-surround { fill: #a78f7e; }
+  .house-roof { fill: #8c3f39; }
+  .house-dormer { fill: #702f2e; }
+  .house-chimney { fill: #63383a; }
+}
 
 /* Slides from screen 1 (India) to screen 2 (Nürnberg) while the plane flies */
 .scene-world {

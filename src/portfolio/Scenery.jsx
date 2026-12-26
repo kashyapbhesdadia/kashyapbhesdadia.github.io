@@ -46,24 +46,70 @@ export function Tree({ x, y, size = 1, kind = "fir" }) {
   );
 }
 
-// Colours of the hill and the glow of the sun. Each drawing needs its own ids.
+// Stars: x, y, size. The first group is also seen through the window at the desk.
+const STARS = [
+  [90, 50, 1.1], [104, 38, 0.8], [140, 48, 1.3], [158, 66, 0.9], [166, 40, 1.2], [92, 122, 1], [150, 114, 1],
+  [186, 50, 0.9], [112, 84, 1.3], [126, 72, 0.9], [194, 82, 1], [250, 52, 1.2], [222, 70, 1.1], [208, 62, 0.8], [234, 82, 0.9], [236, 100, 1.1], [250, 82, 0.8],
+  [22, 34, 1.3], [46, 72, 1], [28, 118, 1.2], [62, 24, 0.9], [66, 104, 0.8], [18, 176, 1], [56, 150, 1.1],
+  [120, 18, 1], [196, 22, 1.2], [268, 26, 1], [284, 58, 1.4], [306, 100, 1], [328, 34, 1.1], [352, 74, 0.9],
+  [276, 134, 1.2], [322, 158, 1], [368, 122, 1.4], [398, 22, 0.9], [404, 150, 0.9], [430, 108, 1.2], [462, 136, 0.9],
+  [490, 104, 1], [516, 128, 1.3], [538, 100, 0.9], [544, 26, 1], [180, 148, 1], [226, 172, 0.9], [446, 184, 1], [530, 176, 1],
+];
+
+// Sun by day, moon and stars by night. Both hang at x, y, and the theme decides
+// which one is up (search for "Day and night" in portfolio.css).
+// Each scene places them just above the castle, so the window shows the same view as the journey.
+export function SkyLights({ id, x, y, size = 1 }) {
+  return (
+    <g>
+      <g className="sky-stars">
+        {STARS.map(([x, y, r], i) => (
+          <circle key={`${x}-${y}`} className={i % 4 ? undefined : "star-twinkle"} style={{ animationDelay: `${-i * 0.7}s` }} cx={x} cy={y} r={r} />
+        ))}
+      </g>
+      <g transform={`translate(${x} ${y}) scale(${size})`}>
+        <g className="sky-sun">
+          <circle fill={`url(#${id}-glow)`} r="48" />
+          <circle className="sun-disc" r="19" />
+        </g>
+        <g className="sky-moon">
+          <circle fill={`url(#${id}-moonlight)`} r="44" />
+          <circle className="moon-disc" r="19" />
+          <g className="moon-crater">
+            <circle cx="-7" cy="-6" r="4.2" />
+            <circle cx="6" cy="5" r="5.3" />
+            <circle cx="5" cy="-11" r="2.3" />
+            <circle cx="-8" cy="8" r="2.6" />
+            <circle cx="14" cy="-5" r="1.7" />
+          </g>
+        </g>
+      </g>
+    </g>
+  );
+}
+
+// Colours of the sky and hill and the glow of the sun and moon. Each drawing needs its own ids.
 export function SceneryColours({ id }) {
   return (
     <defs>
       <linearGradient id={`${id}-hill`} x1="0" y1="0" x2="0.25" y2="1">
-        <stop offset="0" stopColor="#93cc74" />
-        <stop offset="0.35" stopColor="#5fac60" />
-        <stop offset="1" stopColor="#2f7d55" />
+        <stop className="hill-top" offset="0" />
+        <stop className="hill-middle" offset="0.35" />
+        <stop className="hill-bottom" offset="1" />
       </linearGradient>
       <radialGradient id={`${id}-glow`}>
         <stop offset="0" stopColor="#fff3b8" stopOpacity="0.95" />
         <stop offset="0.45" stopColor="#ffe28a" stopOpacity="0.45" />
         <stop offset="1" stopColor="#ffe28a" stopOpacity="0" />
       </radialGradient>
+      <radialGradient id={`${id}-moonlight`}>
+        <stop offset="0.3" stopColor="#dfe6ff" stopOpacity="0.5" />
+        <stop offset="1" stopColor="#dfe6ff" stopOpacity="0" />
+      </radialGradient>
       <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#58aee8" />
-        <stop offset="0.6" stopColor="#b3dcf5" />
-        <stop offset="1" stopColor="#f3f6ea" />
+        <stop className="sky-top" offset="0" />
+        <stop className="sky-middle" offset="0.6" />
+        <stop className="sky-low" offset="1" />
       </linearGradient>
     </defs>
   );

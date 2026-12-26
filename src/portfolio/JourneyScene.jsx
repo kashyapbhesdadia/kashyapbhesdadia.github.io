@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Castle from "./Castle";
 import CodingScene from "./CodingScene";
-import { Cloud, SceneryColours, Tree } from "./Scenery";
+import { Cloud, SceneryColours, SkyLights, Tree } from "./Scenery";
 
 const ROAD = "M50 350 C95 350 120 312 190 312 C245 312 255 340 330 340";
 const FLIGHT =
@@ -156,17 +156,16 @@ function JourneyScene() {
       >
         <SceneryColours id="trip" />
         <g className="scene-zoom">
-        <circle fill="url(#trip-glow)" cx="100" cy="96" r="92" />
-        <circle className="scene-sun" cx="100" cy="96" r="38" />
+        <SkyLights id="trip" x={363} y={158} size={1.45} />
 
         {/* Clouds slide more slowly than the ground, so they look far away */}
         <g className="scene-sky">
           <g className="scene-cloud">
-            <Cloud x={265} y={100} />
+            <Cloud x={88} y={96} />
           </g>
           <g className="scene-cloud scene-cloud-slow">
             <Cloud x={458} y={160} size={0.75} />
-            <Cloud x={655} y={92} />
+            <Cloud x={635} y={100} />
           </g>
         </g>
 

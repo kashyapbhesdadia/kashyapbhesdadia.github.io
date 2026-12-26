@@ -2,7 +2,7 @@ import "./coding.css";
 import Box from "./Box";
 import Castle from "./Castle";
 import { ChairArmrest, ChairBack } from "./Chair";
-import { Cloud, SceneryColours, Tree } from "./Scenery";
+import { Cloud, SceneryColours, SkyLights, Tree } from "./Scenery";
 import TypedCode from "./TypedCode";
 import { points } from "./iso";
 import { MacbookBase, MacbookLid } from "./Macbook";
@@ -209,8 +209,8 @@ function TiltTurnWindow() {
       {/* Outside: the same hill and castle as in the journey */}
       <g clipPath="url(#cd-opening)">
         <rect fill="url(#desk-sky)" x="73" y="13" width="178" height="147" />
-        <Cloud x={112} y={76} size={0.62} />
-        <Cloud x={210} y={56} size={0.42} />
+        <SkyLights id="desk" x={214} y={57.7} size={0.965} />
+        <Cloud x={106} y={72} size={0.44} />
         <g transform="translate(184 132) scale(0.44)"><Castle /></g>
         <path fill="url(#desk-hill)" d="M60 158C100 150 130 127 192 127S246 126 262 131V170H60z" />
         <path className="hill-line" d="M84 154C120 142 150 137 200 139" />
