@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import BotModel from "./BotModel";
 import Castle, { CastleShadow } from "./Castle";
 import CodingScene from "./CodingScene";
+import { bot } from "./data";
 import { Cloud, SceneryColours, SkyLights, Tree } from "./Scenery";
 
 const SUN_X = 363; // where the sun and moon are, from left to right
@@ -31,6 +33,26 @@ function RegionName({ id, x, region, country }) {
   );
 }
 
+// The guide robot on its way to Germany. It stands on x, y and can say something.
+// When it is on the bus, in the air or on the plane is in bot.css.
+function Passenger({ ride, x, y, size, words }) {
+  const width = (words?.length ?? 0) * 8.2 + 22;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g className={`film-bot on-${ride}`}>
+        <g transform={`scale(${size}) translate(-50 -101)`}><BotModel /></g>
+        {words && (
+          <g className="film-words" transform="translate(0 -40)">
+            <path d="M-5 -3h10l-5 7z" />
+            <rect x={-width / 2} y="-30" width={width} height="28" rx="10" />
+            <text y="-10.5" textAnchor="middle">{words}</text>
+          </g>
+        )}
+      </g>
+    </g>
+  );
+}
+
 // The same person as in the coding scene, seen from the side with a suitcase.
 // The feet are at 0,0. The walk itself is in portfolio.css (search for "walk-home").
 function Walker({ onArrive }) {
@@ -42,6 +64,7 @@ function Walker({ onArrive }) {
         <path className="walker-case-line" d="M-22-15v11M-19-15v11M-16-15v11" />
         <circle className="walker-wheel" cx="-22.5" cy="-1.2" r="1.6" />
         <circle className="walker-wheel" cx="-15.5" cy="-1.2" r="1.6" />
+        <Passenger ride="suitcase" x={-19} y={-14.6} size={0.27} />
         <path className="walker-arm-far" d="M0-32L-8-21" />
       </g>
       <g className="walker-leg walker-leg-far">
@@ -133,7 +156,7 @@ function House() {
 //   3. the plane lands in Nürnberg and the person walks into a house
 //   4. a circle opens at the house and shows the person coding inside
 // The movement is in portfolio.css (search for "drive", "fly", "swipe", "walk-home" and "open-home").
-function JourneyScene() {
+function JourneyScene({ onStage }) {
   // Changing the key makes React rebuild the picture, which restarts the trip.
   const [trip, setTrip] = useState(0);
   // "travel" until the person is inside, "arriving" while the circle opens, then "home".
@@ -141,6 +164,8 @@ function JourneyScene() {
   const [stage, setStage] = useState(() =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "home" : "travel",
   );
+
+  useEffect(() => onStage(stage), [onStage, stage]);
 
   const replay = () => {
     setStage("travel");
@@ -218,6 +243,7 @@ function JourneyScene() {
 
           <g className="scene-bus" style={{ offsetPath: `path("${ROAD}")` }}>
             <g className="scene-bus-body">
+              <Passenger ride="bus" x={6} y={-49} size={0.34} words={bot.film.bus} />
               <rect className="bus-shell" x="-44" y="-52" width="88" height="43" rx="9" />
               <rect className="bus-stripe" x="-44" y="-23" width="88" height="6" />
               <path className="bus-glass" d="M-36-44h16v14h-16zM-15-44H1v14h-16zM6-44h16v14H6zM27-44h9q4 0 4 4v10H27z" />
@@ -227,6 +253,7 @@ function JourneyScene() {
           </g>
 
           <g className="scene-plane" style={{ offsetPath: `path("${FLIGHT}")` }}>
+            <Passenger ride="plane" x={-6} y={-30} size={0.34} words={bot.film.plane} />
             <g transform="scale(1.15)">
               <path className="plane-accent" d="M-34-24l-8-22h13l17 22z" />
               <path className="plane-body" d="M-38-28H16q20 2 24 12-4 9-22 9h-36q-18-2-20-21Z" />
@@ -235,8 +262,9 @@ function JourneyScene() {
               <path className="plane-accent" d="M-2-14h16L-8 3h-13z" />
             </g>
           </g>
+          <Passenger ride="hop" x={336} y={289} size={0.34} />
           <path className="plane-stairs" d="M888 322h6v3h5v3h5v3" />
-          <Walker onArrive={() => setStage("arriving")} />
+          <Walker onArrive={() => setStage((now) => (now === "travel" ? "arriving" : now))} />
         </g>
         </g>
       </svg>

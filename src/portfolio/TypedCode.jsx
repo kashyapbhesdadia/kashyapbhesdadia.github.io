@@ -1,44 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { CODE } from "./code";
-import { BUSY, LOOP } from "./typing";
+import { ALL_LETTERS } from "./typing";
+import useTyping from "./useTyping";
 
 const LETTER = 3.85; // width of one letter
-const CLEAR_AT = 12.4; // the finished code is cleared here, just before the next round
-
-const LENGTHS = CODE.map(([, words]) => words.reduce((sum, [word]) => sum + word.length, 0));
-
-// How many letters of each line are written at this time, in seconds
-function lettersAt(time) {
-  if (time >= CLEAR_AT) return LENGTHS.map(() => 0);
-  return LENGTHS.map((length, line) => {
-    const [start, end] = BUSY[line];
-    const part = Math.min(Math.max((time - start) / (end - start), 0), 1);
-    return Math.ceil(length * part);
-  });
-}
 
 // The code in the floating window, typed letter by letter
 function TypedCode() {
   const ref = useRef(null);
-  // People who turned animations off see the finished code
-  const [letters, setLetters] = useState(() =>
-    lettersAt(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 11 : 0),
-  );
-
-  useEffect(() => {
-    // The moving hands are the clock, so the typing and the code always stay together
-    const clock = ref.current.closest("svg").querySelector(".typing-hand")?.getAnimations()[0];
-    if (!clock) return;
-    const timer = setInterval(() => {
-      const next = lettersAt(((clock.currentTime ?? 0) / 1000) % LOOP);
-      setLetters((now) => (next.every((count, line) => count === now[line]) ? now : next));
-    }, 40);
-    return () => clearInterval(timer);
-  }, []);
+  const letters = useTyping(ref);
 
   // The cursor is on the last line that has letters
   const cursorLine = Math.max(letters.findLastIndex((count) => count > 0), 0);
-  const finished = letters.every((count, line) => count === LENGTHS[line]);
+  const finished = letters.every((count, line) => count === ALL_LETTERS[line]);
 
   return (
     <g ref={ref}>

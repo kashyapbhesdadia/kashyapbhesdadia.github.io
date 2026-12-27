@@ -3,6 +3,7 @@ import "@fontsource-variable/overpass";
 import "./portfolio.css";
 import {
   achievements,
+  bot,
   busProject,
   education,
   experience,
@@ -10,6 +11,7 @@ import {
   profile,
   projects,
 } from "./data";
+import Bot from "./Bot";
 import Header from "./Header";
 import JourneyScene from "./JourneyScene";
 import PharmacyDemo from "./PharmacyDemo";
@@ -44,7 +46,7 @@ function TechList({ items }) {
   );
 }
 
-function Hero() {
+function Hero({ onStage }) {
   return (
     <section id="top" className="hero wrap">
       <div className="hero-text">
@@ -58,7 +60,7 @@ function Hero() {
           <ExternalLink className="button" href={profile.linkedin}>LinkedIn</ExternalLink>
         </div>
       </div>
-      <JourneyScene />
+      <JourneyScene onStage={onStage} />
     </section>
   );
 }
@@ -189,6 +191,9 @@ function Contact() {
 
 function Portfolio() {
   const [theme, setTheme] = useState(getStartTheme);
+  const [stage, setStage] = useState("travel"); // of the film
+  const [botInFilm, setBotInFilm] = useState(true); // or else in the corner
+  const [botHidden, setBotHidden] = useState(() => localStorage.getItem("bot") === "hidden");
 
   // If someone opens a link like /#projects, scroll there once the page exists.
   useEffect(() => {
@@ -202,11 +207,16 @@ function Portfolio() {
     setTheme(next);
   };
 
+  const showBot = (show) => {
+    localStorage.setItem("bot", show ? "shown" : "hidden");
+    setBotHidden(!show);
+  };
+
   return (
-    <div className="pf" data-theme={theme}>
+    <div className="pf" data-theme={theme} data-bot={botInFilm ? "film" : "corner"}>
       <Header theme={theme} onToggleTheme={toggleTheme} />
       <main>
-        <Hero />
+        <Hero onStage={setStage} />
         <Skills />
         <Experience />
         <Projects />
@@ -217,8 +227,10 @@ function Portfolio() {
       </main>
       <footer className="wrap footer">
         <p>{profile.name}, {YEAR}</p>
+        {botHidden && <button type="button" className="footer-button" onClick={() => showBot(true)}>Show {bot.name}, the guide</button>}
         <a href="#top">Back to top</a>
       </footer>
+      <Bot filmIsHome={stage === "home"} hidden={botHidden} onHide={() => showBot(false)} onSeat={setBotInFilm} />
     </div>
   );
 }

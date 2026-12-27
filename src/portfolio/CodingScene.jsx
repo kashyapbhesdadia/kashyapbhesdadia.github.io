@@ -1,13 +1,18 @@
 import "./coding.css";
+import { SwingingArm } from "./Arm";
+import ArmShadows from "./ArmShadows";
+import BotModel from "./BotModel";
 import Box from "./Box";
 import Castle, { CastleShadow } from "./Castle";
 import { ChairArmrest, ChairBack } from "./Chair";
 import { Cloud, SceneryColours, SkyLights, Tree } from "./Scenery";
 import TypedCode from "./TypedCode";
-import { points } from "./iso";
+import { BOT, iso, limb, points, SUN } from "./iso";
 import { DeskShadows, FloorShadows } from "./Shadows";
-import { MacbookBase, MacbookLid } from "./Macbook";
-import { FINGERS, HANDS, onHand, TYPING_STYLES } from "./typing";
+import { LidShape, MacbookBase, MacbookLid } from "./Macbook";
+import { Mug, MugShape, Steam } from "./Mug";
+import { fingerShapes, palmShapes } from "./hand";
+import { ARMS, FINGERS, HANDS } from "./typing";
 
 function Gradient({ id, from, to, vertical, flat }) {
   return (
@@ -38,22 +43,28 @@ function CodeWindow() {
   );
 }
 
-// The outline of a rounded limb that gets thinner from one end to the other
-function limb([x1, y1], [x2, y2], r1, r2) {
-  const length = Math.hypot(x2 - x1, y2 - y1);
-  const [nx, ny] = [(y1 - y2) / length, (x2 - x1) / length];
-  const at = (x, y, r) => `${(x + nx * r).toFixed(1)} ${(y + ny * r).toFixed(1)}`;
-  return `M${at(x1, y1, r1)}A${r1} ${r1} 0 0 1 ${at(x1, y1, -r1)}L${at(x2, y2, -r2)}A${r2} ${r2} 0 0 1 ${at(x2, y2, r2)}Z`;
-}
-
 // Sleeves are a darker shape with a lighter one on top, moved towards the light.
 // That gives them a round, soft edge without an outline.
 // between() finds a point part of the way from one joint to the next.
 const between = (from, to, part) => from.map((v, i) => v + (to[i] - v) * part);
 
-// Joints of both arms, as points on the picture
-const FAR = { elbow: [192, 140], wrist: [213, 161] };
-const NEAR = { elbow: [147, 164], wrist: [188, 175.5] };
+// The outlines of both sleeves, used for the arms and for the light on them at night
+const SLEEVES = {
+  far: "M184 115C190 114.5 194.6 117.4 196.4 123L200 134C200.9 137 202.3 139.6 204.6 142L214 153.2 205.2 162 193 149.5C189.6 146 187.6 143 186.4 139L180 120Z",
+  near: "M130 128C130 121.5 134 118.5 139 119 144.5 119.5 147.5 123.5 149 129.5L154.5 152Q156 158 161.5 160L182.2 167.5 179 179.3 150 172Q141 169.5 138 161L131 140Q130 134 130 128z",
+};
+
+// The far sleeve is one shape from shoulder to cuff. Only the part to the right of the
+// chest shows, which looks as if the arm comes from behind it.
+function FarSleeve() {
+  return (
+    <SwingingArm name="far">
+      <path className="sleeve-dark" d={SLEEVES.far} />
+      <path className="sleeve-lit" d="M184 115C189 114.5 193 117.4 194.7 123L198.4 134.6C199.3 137.8 200.8 140.4 203 142.8L212.6 154.2 206.6 160.6 194 148C190.8 144.8 189 142 187.9 138.6L181 118Z" />
+      <path className="room-night" fill="url(#cd-night)" d={SLEEVES.far} />
+    </SwingingArm>
+  );
+}
 
 function Cuff({ elbow, wrist }) {
   const along = (part) => between(elbow, wrist, part);
@@ -61,6 +72,7 @@ function Cuff({ elbow, wrist }) {
     <>
       <path className="cuff-dark" d={limb(along(0.8), along(0.94), 6.4, 6)} />
       <path className="cuff" d={limb(along(0.79), along(0.92), 5.4, 5)} />
+      <path className="room-night" fill="url(#cd-night)" d={limb(along(0.8), along(0.94), 6.4, 6)} />
     </>
   );
 }
@@ -112,11 +124,6 @@ function Person() {
     <g transform="translate(10 25)">
       <g className="coder-body">
         {/* Hoodie */}
-        {/* The far upper arm is behind the chest */}
-        <g transform="translate(-10 -25)">
-          <path className="sleeve-dark" d="M184 115C190 114.5 194.5 117.5 196 123L200.9 138.5 195 145 186 140z" />
-          <path className="sleeve-lit" d="M184 115C189 114.5 192.8 117.5 194.2 122.5L199.2 136 195 144 186 139z" />
-        </g>
         <path fill="url(#cd-shirt)" d="M145 80C143 86.5 137 89 129 91.5 123 93.5 120.5 97 120 103L117 172 178 137 182 101C182 95 179 91.5 174 90 166 88 162 85.5 160.5 80Z" />
         <path className="shirt-shade" d="M178 137l4-36c0-5-2.5-8.5-6-10 1 16-2 34-9 52z" />
 
@@ -138,7 +145,6 @@ function Person() {
             <path className="eyelid" d="M150.3 66.3q3-2.3 6.4 0M162.8 66.8q2.8-2.2 5.5 0" />
           </g>
           <path className="nose" d="M160.5 69q4 6-.5 6.5" />
-          <ellipse className="cheek" cx="149" cy="76.5" rx="3.5" ry="2" />
           <path className="smile" d="M154 80.5q5 4 10-.5" />
           {/* Glasses */}
           <path className="lens" d="M150 62h7q2.5 0 2 3l-.8 5q-.5 3-3.5 3h-3q-3 0-3.5-3l-.6-5q-.4-3 2.4-3zM163.5 62.5h6q2 0 1.7 3l-.7 4.8q-.5 2.7-3 2.7h-2.5q-2.5 0-2.8-2.7l-.7-4.8q-.2-3 2-3z" />
@@ -150,28 +156,30 @@ function Person() {
   );
 }
 
-// A hand resting on the keyboard: a palm, four bent fingers and a thumb.
-// How the hand and its fingers move is planned in typing.js.
-function Hand({ hand }) {
-  const { name, thumb } = hand;
-  const at = (...place) => onHand(hand, ...place);
-  const thumbShape = points(at(15, thumb * 5, 84), at(19, thumb * 8.5, 84.5), at(23, thumb * 8.5, 82.5));
+const PARTS = ["edge", "skin", "nail"];
+
+// "i" is the number of the finger, or "thumb". useTyping.js redraws these paths as it bends.
+function Finger({ hand, i }) {
+  const shapes = fingerShapes(hand, i, [0, 0, 0.4]);
   return (
-    <g className="typing-hand" style={{ animationName: `hand-${name}` }}>
-      <polyline className="finger-edge" points={thumbShape} />
-      <polyline className="finger" points={thumbShape} />
-      <polygon className="palm-side" points={points(at(11, -4, 83), at(20, -6, 83), at(20, 6, 83), at(11, 4, 83))} />
-      <polygon className="palm" points={points(at(11, -4, 86), at(20, -5.5, 87), at(20, 5.5, 87), at(11, 4, 86))} />
-      {FINGERS.map(([side, length], i) => {
-        // Knuckle, raised middle joint, then the tip on a key
-        const shape = points(at(19, side, 87), at(19 + length * 0.55, side, 87.5), at(19 + length, side, 82.5));
-        return (
-          <g key={side} className="typing-finger" style={{ animationName: `finger-${name}-${i}` }}>
-            <polyline className="finger-edge" points={shape} />
-            <polyline className="finger" points={shape} />
-          </g>
-        );
-      })}
+    <g data-finger={`${hand.name}-${i}`}>
+      {PARTS.map((part) => <path key={part} data-part={part} className={`finger-${part}`} d={shapes[part]} />)}
+    </g>
+  );
+}
+
+// A hand on the keyboard. Its shapes are in hand.js and its movement is planned in typing.js.
+function Hand({ hand }) {
+  const { under, top, joins } = palmShapes(hand);
+  return (
+    <g data-move={`hand-${hand.name}`}>
+      <path className="palm-edge" d={under} />
+      <path className="palm-under" d={under} />
+      <Finger hand={hand} i="thumb" />
+      <path className="palm-edge" d={top} />
+      <path className="palm" d={top} />
+      {FINGERS[hand.name].map((_, i) => <Finger key={i} hand={hand} i={i} />)}
+      <path className="palm" d={joins} />
     </g>
   );
 }
@@ -180,19 +188,22 @@ function Hand({ hand }) {
 function Arms() {
   return (
     <g>
-      <path className="sleeve-dark" d="M190.2 144L204.5 162 214 152.5 200.7 138z" />
-      <path className="sleeve-lit" d="M199 135Q200.5 140 203.5 143L212.3 151.8 205.6 159.2 191.5 144Q190.5 142 190.7 135z" />
-      <Cuff {...FAR} />
+      <clipPath id="cd-past-chest"><path d="M183.5 105V115C188.5 116.5 191.5 120 191.5 126L187.5 162V180H230V105Z" /></clipPath>
+      <g clipPath="url(#cd-past-chest)"><FarSleeve /></g>
+      <SwingingArm name="far"><Cuff {...ARMS.far} /></SwingingArm>
       <Hand hand={HANDS[0]} />
-      <path className="sleeve-dark" d="M130 128C130 121.5 134 118.5 139 119 144.5 119.5 147.5 123.5 149 129.5L154.5 152Q156 158 161.5 160L182.4 167 178.8 179.8 150 172Q141 169.5 138 161L131 140Q130 134 130 128z" />
-      <path className="sleeve-lit" d="M130 128C130 121.5 134 118.5 139 119 143.5 119.5 146 123.5 147.3 129L152 151.5Q154 159 160.5 161.3L181.6 168 179.6 176.8 151.5 169Q142.5 166.5 139.6 159L132 138Q130 132 130 128z" />
-      <Cuff {...NEAR} />
+      <SwingingArm name="near">
+        <path className="sleeve-dark" d={SLEEVES.near} />
+        <path className="sleeve-lit" d="M130 128C130 121.5 134 118.5 139 119 143.5 119.5 146 123.5 147.3 129L152 151.5Q154 159 160.5 161.3L181.6 168 179.6 176.8 151.5 169Q142.5 166.5 139.6 159L132 138Q130 132 130 128z" />
+        <path className="room-night" fill="url(#cd-night)" d={SLEEVES.near} />
+        <Cuff {...ARMS.near} />
+      </SwingingArm>
       <Hand hand={HANDS[1]} />
     </g>
   );
 }
 
-const SUN_X = 214; // where the sun and moon are, from left to right
+const [SUN_X, SUN_Y] = SUN;
 
 // A German tilt-and-turn window ("Dreh-Kipp-Fenster"): one wing with one handle.
 // Handle down: closed. Handle sideways: it opens like a door.
@@ -210,7 +221,7 @@ function TiltTurnWindow() {
       {/* Outside: the same hill and castle as in the journey */}
       <g clipPath="url(#cd-opening)">
         <rect fill="url(#desk-sky)" x="73" y="13" width="178" height="147" />
-        <SkyLights id="desk" x={SUN_X} y={57.7} size={0.965} />
+        <SkyLights id="desk" x={SUN_X} y={SUN_Y} size={0.965} />
         <Cloud x={106} y={72} size={0.44} />
         <g transform="translate(184 132) scale(0.44)"><Castle /></g>
         <path fill="url(#desk-hill)" d="M60 158C100 150 130 127 192 127S246 126 262 131V170H60z" />
@@ -251,10 +262,51 @@ function TiltTurnWindow() {
 const LAMP_ARM = "M272 121L283 88 262 66";
 const LAMP_SHADE = "M254 58q6-6 13-1l5 5-13 21q-15-3-21-14z";
 
+// Rough notes, written the right way up for the person. The transform lays the page flat:
+// words run from the spiral outwards, and the top of the page is away from the person.
+function Notes() {
+  return (
+    <g className="notes" transform={`matrix(-0.866 0.5 -0.866 -0.5 ${iso(30.6, -7, 81.9).replace(",", " ")})`}>
+      <path className="note-rule" d="M-0.5 3.6H17.4M-0.5 7.2H17.4M-0.5 10.8H17.4M-0.5 14.4H17.4M-0.5 18H17.4M-0.5 21.6H17.4" />
+      <text className="note-title" x="0" y="2.9">To do</text>
+      <path className="note-mark" d="M0 3.8Q4 3.2 8.4 3.7" />
+      <path className="note-box" d="M0.2 4.7h1.9v1.9H0.2zM0.2 8.3h1.9v1.9H0.2zM0.2 11.9h1.9v1.9H0.2z" />
+      <path className="note-mark" d="M0.5 5.5l0.8 0.9 1.7-2.4M0.5 9.1l0.8 0.9 1.7-2.4" />
+      <text x="3.6" y="6.6">login page</text>
+      <text x="3.6" y="10.2">seat map</text>
+      <text x="3.6" y="13.8">fix 401 bug</text>
+      {/* A quick sketch of how the app fits together */}
+      <path className="note-box" d="M0 16.2h4.4v3.4H0zM6.4 16.2h4.6v3.4H6.4zM13 16.2h4.2v3.4H13zM4.5 17.9h1.7M11.1 17.9h1.7M5.5 17.2l0.8 0.7-0.8 0.7M12.1 17.2l0.8 0.7-0.8 0.7" />
+      <text className="note-small" x="2.2" y="18.8" textAnchor="middle">UI</text>
+      <text className="note-small" x="8.7" y="18.8" textAnchor="middle">API</text>
+      <text className="note-small" x="15.1" y="18.8" textAnchor="middle">DB</text>
+    </g>
+  );
+}
+
+// A click pen lying next to the notebook. It is drawn along a straight line from its button
+// to its point, and then turned to lie along the desk.
+function Pen() {
+  return (
+    <g transform={`translate(${iso(7, 17, 80.6)}) rotate(30)`}>
+      <rect className="pen-metal" x="-2" y="-0.8" width="2.6" height="1.6" rx="0.7" />
+      <rect className="pen-body" x="0" y="-1.6" width="15" height="3.2" rx="1" />
+      <path className="pen-dark" d="M0.3 0.7H15V1.6H1Q0.3 1.6 0.3 0.7z" />
+      <path className="pen-light" d="M1 -0.9H14.4" />
+      <rect className="pen-metal" x="14.6" y="-1.65" width="1" height="3.3" rx="0.3" />
+      <path className="pen-grip" d="M15.6 -1.6H21.2L22 -1.3V1.3L21.2 1.6H15.6z" />
+      <path className="pen-ribs" d="M16.8 -1.4V1.4M18 -1.4V1.4M19.2 -1.4V1.4M20.4 -1.4V1.4" />
+      <path className="pen-metal" d="M22 -1.3L25.6 -0.45V0.45L22 1.3z" />
+      <path className="pen-nib" d="M25.6 -0.35L27 0 25.6 0.35z" />
+      <path className="pen-clip" d="M0.6 -0.3H8.6Q9.4 -0.3 9.4 0.2T8.6 0.7H0.6z" />
+    </g>
+  );
+}
+
 function CodingScene() {
   return (
-    <svg className="coder" viewBox="0 0 540 380" role="img" aria-label="A person with glasses coding on a laptop at a desk, with a code window floating beside them">
-      <style>{TYPING_STYLES}</style>
+    // The same proportions as the journey (560 by 460), so the room fills the whole film
+    <svg className="coder" viewBox="0 -10.8 540 443.6" role="img" aria-label="A person with glasses coding on a laptop at a desk, with a code window floating beside them">
       <SceneryColours id="desk" />
       <defs>
         <Gradient id="rug" from="#f7f9ff" to="#c3d0f4" />
@@ -276,7 +328,9 @@ function CodingScene() {
         <mask id="cd-night-mask" maskUnits="userSpaceOnUse" x="-20" y="-30" width="600" height="520">
           <rect fill="#fff" x="-20" y="-30" width="600" height="520" />
           <polygon fill="#777" points={points([-2, -52, 79], [84, -52, 79], [84, 142, 79], [-2, 142, 79])} />
+          <g fill="#777" stroke="#777"><MugShape /></g>
         </mask>
+        <mask id="cd-lid-mask" maskUnits="userSpaceOnUse" x="180" y="120" width="120" height="110"><LidShape /></mask>
         <linearGradient id="cd-beam" gradientUnits="userSpaceOnUse" x1="248" y1="76" x2="222" y2="152">
           <stop offset="0" stopColor="#fff3c4" stopOpacity="0.8" />
           <stop offset="1" stopColor="#ffe08a" stopOpacity="0.12" />
@@ -293,6 +347,7 @@ function CodingScene() {
           <rect fill="url(#cd-shadow-line)" x="250" y="110" width="80" height="70" />
         </mask>
         <filter id="cd-shadow-desk" filterUnits="userSpaceOnUse" x="80" y="90" width="280" height="190"><feGaussianBlur stdDeviation="0.8" /></filter>
+        <filter id="cd-shadow-arm" filterUnits="userSpaceOnUse" x="110" y="130" width="150" height="100"><feGaussianBlur stdDeviation="1.3" /></filter>
         <filter id="cd-shadow-floor" filterUnits="userSpaceOnUse" x="-20" y="-30" width="600" height="520"><feGaussianBlur stdDeviation="2" /></filter>
         <filter id="cd-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" /></filter>
       </defs>
@@ -349,40 +404,38 @@ function CodingScene() {
       <circle className="lamp-halo" fill="url(#cd-halo)" cx="247" cy="78" r="40" />
       <path className="lamp-bulb" d="M238 69q9 2 21 14-15 1-21-14z" />
 
-      {/* Notebook and pen, beside the far hand */}
-      <Box name="teal" x={7} y={-13} z={79} w={24} d={28} h={1} />
-      <Box name="page" x={8} y={-12} z={80} w={22} d={26} h={1.8} />
-      {[14, 18, 22, 26].map((x, i) => (
-        <polyline key={x} className="note-line" points={points([x, -9, 82], [x, [11, 8, 11, 2][i], 82])} />
+      {/* Notebook and pen, beside the far hand. The spiral is on the left of the person. */}
+      <Box name="teal" x={5} y={-12} z={79} w={28} d={24} h={1} />
+      <Box name="page" x={6} y={-11} z={80} w={26} d={22} h={1.8} />
+      {[8, 11, 14, 17, 20, 23, 26, 29].map((x) => (
+        <polyline key={x} className="spiral" points={points([x, -9, 82], [x, -10, 83.6], [x, -11.6, 83.4], [x, -12.2, 81])} />
       ))}
-      {[-10, -7, -4, -1, 2, 5, 8, 11].map((y) => (
-        <polyline key={y} className="spiral" points={points([10, y, 82], [9, y, 83.6], [7.4, y, 83.4], [6.8, y, 81])} />
-      ))}
-      <polyline className="pen-shadow by-day" points={points([14.5, 9.5, 82], [29.5, -7.5, 82])} />
-      <polyline className="pen-shadow at-night" points={points([13.8, 10.8, 82], [29, -6.6, 82])} />
-      <polyline className="pen" points={points([13, 9, 83.5], [28, -8, 83.5])} />
-      <polyline className="pen-tip" points={points([28, -8, 83.5], [30, -10.2, 83])} />
+      <Notes />
+      <Pen />
 
       {/* The lamp also lights the notebook */}
       <g clipPath="url(#cd-desk-top)"><ellipse className="lamp-light lamp-light-top" cx="234" cy="143" rx="32" ry="16" /></g>
 
+      <ArmShadows on="desk" />
       <MacbookBase />
+      <clipPath id="cd-laptop-top"><polygon points={points([18, 28, 80.9], [58, 28, 80.9], [58, 82, 80.9], [18, 82, 80.9])} /></clipPath>
+      <ArmShadows on="laptop" />
+
+      <Mug />
+
+      {/* Darkens the room at night. The arms are drawn after it and carry their own darkness,
+          so nothing here has to follow them. */}
+      <rect className="room-night" fill="url(#cd-night)" mask="url(#cd-night-mask)" x="-20" y="-30" width="600" height="520" />
+
       <Arms />
       <MacbookLid />
+      <rect className="room-night" fill="url(#cd-night)" mask="url(#cd-lid-mask)" x="180" y="120" width="120" height="110" />
+      <Steam />
 
-      {/* Coffee */}
-      <g transform="translate(14 18)">
-      <path className="coder-steam" d="M141 180q-5-6 0-12t0-12M149 180q-5-6 0-12t0-12" />
-      <path className="cup" d="M133 187h24l-3.5 25q-8.5 5-17 0z" />
-      <path className="cup-shade" d="M149 187h8l-3.5 25q-3 2-6 2.5z" />
-      <path className="cup-sleeve" d="M134.3 194q11 5 21.7 0l-1.7 11q-9 5-18.3 0z" />
-      <ellipse className="cup-lid-side" cx="145" cy="188" rx="13.5" ry="5" />
-      <ellipse className="cup-lid" cx="145" cy="185.5" rx="13" ry="5" />
-      <ellipse className="cup-lid-top" cx="145" cy="184" rx="9" ry="3" />
+      {/* The robot, when it is not walking around the page. Its feet are at 50, 101. */}
+      <g transform={`translate(${iso(...BOT, 79)}) scale(0.28) translate(-50 -101)`}>
+        <g className="desk-bot"><BotModel /></g>
       </g>
-
-      {/* Covers the whole room. The code window is drawn after it, because its screen glows. */}
-      <rect className="room-night" fill="url(#cd-night)" mask="url(#cd-night-mask)" x="-20" y="-30" width="600" height="520" />
 
       <CodeWindow />
       <g className="coder-badge">

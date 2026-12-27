@@ -21,17 +21,28 @@ export function MacbookBase() {
       <polygon className="mac-key" points={keyShape(ROWS[0], COLUMNS[3], KEY.depth, 18.4)} />
       {/* Keys light up when they are pressed */}
       {PRESSED_KEYS.map((name) => {
-        const [row, column] = name.split("-").map(Number);
+        const [row, column] = name === "space" ? [0, 3] : name.split("-").map(Number);
         return (
           <polygon
             key={name}
             className="mac-key-lit"
-            style={{ animationName: `key-${name}` }}
-            points={keyShape(ROWS[row], COLUMNS[column], KEY.depth, KEY.width)}
+            data-key={name}
+            opacity="0"
+            points={keyShape(ROWS[row], COLUMNS[column], KEY.depth, name === "space" ? 18.4 : KEY.width)}
           />
         );
       })}
       <polygon className="mac-trackpad" points={points([21.5, 45, TOP], [33.5, 45, TOP], [33.5, 65, TOP], [21.5, 65, TOP])} />
+    </g>
+  );
+}
+
+// The outline of the open screen, for the darkness on it at night (see CodingScene.jsx)
+export function LidShape() {
+  return (
+    <g fill="#777" stroke="#777" strokeWidth="2.4" strokeLinejoin="round">
+      <polygon points={points([57, 30, 81], [57, 80, 81], [74.4, 80, 113], [74.4, 30, 113])} />
+      <polygon points={points([58, 30.5, 81], [58, 80, 81], [75.6, 80, 112.4], [75.6, 30.5, 112.4])} />
     </g>
   );
 }

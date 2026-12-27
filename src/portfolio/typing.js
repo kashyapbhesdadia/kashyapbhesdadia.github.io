@@ -1,19 +1,27 @@
-// Plans the typing: which finger presses which key, and when.
-// The plan runs for 13 seconds and then repeats. TypedCode.jsx writes the code in the
-// same rhythm, and nothing is pressed while the finished code is resting.
+import { CODE } from "./code";
 
-export const LOOP = 13;
-
-// When each line of code is being typed, in seconds
-export const BUSY = [[0.4, 2], [2.2, 4], [4.2, 4.9], [5.1, 6], [6.2, 7.8], [8, 9], [9.2, 9.6], [9.8, 10.1]];
+// Plans the typing: every letter of the code is typed by one press of a finger on a key.
+// poseAt() then says where everything is at a moment in time. useTyping.js draws that,
+// so hands, arms, keys and letters are always taken from the same moment.
 
 // Keys of the laptop. Rows go away from the person, columns go along the keyboard.
 export const ROWS = [36.2, 39.8, 43.4, 47, 50.6];
 export const COLUMNS = Array.from({ length: 11 }, (_, i) => 34.2 + i * 3.8);
 export const KEY = { depth: 3, width: 3.2 };
 
-// Four fingers of each hand: how far to the side, and how long
-export const FINGERS = [[-4.8, 7.5], [-1.6, 9.5], [1.6, 9.5], [4.8, 7.5]];
+// From the little finger to the index finger: how far to the side, how long, and how thick
+const LITTLE_TO_INDEX = [
+  { side: -4.9, length: 7.2, thick: 1.2 },
+  { side: -1.8, length: 9.4, thick: 1.4 },
+  { side: 1.5, length: 10.2, thick: 1.48 },
+  { side: 4.8, length: 9.2, thick: 1.45 },
+];
+// The near hand is the other way round, so both index fingers are next to the thumbs
+export const FINGERS = {
+  far: LITTLE_TO_INDEX,
+  near: LITTLE_TO_INDEX.map((finger) => ({ ...finger, side: -finger.side })).reverse(),
+};
+export const THUMB = { side: 9, length: 23.6, thick: 1.6 };
 export const HANDS = [
   { name: "far", middle: 40.5, thumb: 1 },
   { name: "near", middle: 69.5, thumb: -1 },
@@ -30,86 +38,162 @@ const random = () => {
 };
 const pick = (list) => list[Math.floor(random() * list.length)];
 
-// A move across the desk, as a move on the picture
-const move = (x, y, up = 0) =>
-  `transform: translate(${((x - y) * 0.866).toFixed(1)}px, ${((x + y) * 0.5 - up).toFixed(1)}px)`;
-const percent = (time) => `${((time / LOOP) * 100).toFixed(2)}%`;
-const keyframes = (name, frames) =>
-  `@keyframes ${name} { ${frames.map(([time, style]) => `${percent(time)} { ${style}; }`).join(" ")} }`;
+// Each arm swings from the shoulder and stretches a little, so its wrist always follows
+// the hand. These are points on the picture. x and y are the same move the hand makes.
+export const ARMS = {
+  far: { shoulder: [185, 118], elbow: [192, 140], wrist: [213, 161] },
+  near: { shoulder: [138, 124], elbow: [147, 164], wrist: [188, 175.5] },
+};
 
-function planTyping() {
-  // Each hand slides to a new place about every half second
-  const places = HANDS.map(() => {
-    const list = [];
-    for (let time = 0.3; time < 10; time += 0.45 + random() * 0.3) {
-      list.push({ time, x: random() * 4.5, y: random() * 6 - 3 });
-    }
-    return list;
+// When each letter is typed, in seconds. Slow enough to follow one finger and one key at a time
+const LETTER_TIME = 0.23;
+const LINE_PAUSE = 0.4;
+const LETTERS = [];
+let clock = 0.5;
+CODE.forEach(([, words], line) => {
+  [...words.map(([word]) => word).join("")].forEach((letter, i) => {
+    LETTERS.push({ time: clock, line, count: i + 1, isSpace: letter === " " });
+    clock += LETTER_TIME * (0.8 + random() * 0.4);
   });
-  const placeAt = (hand, time) => places[hand].filter((p) => p.time + 0.12 <= time).at(-1) ?? { x: 0, y: 0 };
+  clock += LINE_PAUSE;
+});
+const DONE = clock; // everything is written
+const LOOP = Math.ceil(DONE + 3); // then a rest, and it starts again
+const CLEAR_AT = LOOP - 0.6; // the finished code is cleared just before that
 
-  const presses = {}; // finger name -> its key presses
-  const lights = {}; // key name -> the times it is pressed
-  let last = "";
+/* ---------- Hands ---------- */
 
-  for (const [start, end] of BUSY) {
-    for (let time = start; time < end; time += 0.1 + random() * 0.09) {
-      const free = HANDS.flatMap((_, hand) => FINGERS.map((__, i) => ({ hand, i, name: `${HANDS[hand].name}-${i}` })))
-        .filter(({ name }) => name !== last && time - (presses[name]?.at(-1).time ?? -1) > 0.24);
-      const finger = pick(free);
-      const [side, length] = FINGERS[finger.i];
-      const place = placeAt(finger.hand, time);
-      const [x, y] = onHand(HANDS[finger.hand], 19 + length, side);
-      const tip = { x: x + place.x, y: y + place.y };
+// Starts and stops softly: turns an even 0 to 1 into a gentle one
+const soft = (part) => part * part * (3 - 2 * part);
 
-      // One of the keys this finger can reach
-      const near = ROWS.slice(1).flatMap((rowX, row) => COLUMNS.map((colY, column) => ({
-        name: `${row + 1}-${column}`,
-        x: rowX + KEY.depth / 2 - tip.x,
-        y: colY + KEY.width / 2 - tip.y,
-      }))).filter((key) => key.x > -2.4 && key.x < 4.8 && Math.abs(key.y) < 4);
-      if (near.length === 0) continue;
+// A hand takes this long to slide to a new place
+const SLIDE = 0.24;
+const REST = { x: 0, y: 0 };
 
-      const key = pick(near);
-      (presses[finger.name] ??= []).push({ time, x: key.x, y: key.y });
-      (lights[key.name] ??= []).push(time);
-      last = finger.name;
-    }
+// Each hand slides to a new place now and then, and rests at the end. In between it stays
+// still, so the movement you see is that of the fingers.
+const PLACES = Object.fromEntries(HANDS.map(({ name }) => {
+  const list = [];
+  for (let time = 0.3; time < DONE - 0.4; time += 1.3 + random() * 0.9) {
+    list.push({ time, x: random() * 3.5, y: random() * 5 - 2.5 });
   }
-  return { places, presses, lights };
+  return [name, [...list, { time: DONE + 0.1, ...REST }]];
+}));
+
+// Where a hand is at a moment in time, also in the middle of a slide
+function handAt(name, time) {
+  const list = PLACES[name];
+  const i = list.findLastIndex((place) => place.time <= time);
+  if (i < 0) return REST;
+  const [from, to] = [list[i - 1] ?? REST, list[i]];
+  const part = soft(Math.min((time - to.time) / SLIDE, 1));
+  return { x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
 }
 
-function buildStyles({ places, presses, lights }) {
-  const css = [];
-  places.forEach((list, hand) => {
-    const frames = [[0, move(0, 0)]];
-    list.forEach(({ time, x, y }, i) => {
-      const before = i ? list[i - 1] : { x: 0, y: 0 };
-      frames.push([time, move(before.x, before.y)], [time + 0.12, move(x, y)]);
+/* ---------- Fingers and keys ---------- */
+
+const SPACE_BAR = { name: "space", x: ROWS[0] + KEY.depth / 2, y: COLUMNS[3] + 9.2 };
+const KEYS = ROWS.slice(1).flatMap((x, row) => COLUMNS.map((y, column) => ({
+  name: `${row + 1}-${column}`, x: x + KEY.depth / 2, y: y + KEY.width / 2,
+})));
+const ALL_FINGERS = HANDS.flatMap((hand) => FINGERS[hand.name].map(({ side, length }, i) => ({ hand, side, length, name: `${hand.name}-${i}` })));
+const THUMBS = HANDS.map((hand) => ({ hand, name: `${hand.name}-thumb` }));
+const FINGER_REST = 0.5; // a finger needs this long before it can press again
+
+const PRESSES = Object.fromEntries([...ALL_FINGERS, ...THUMBS].map(({ name }) => [name, []])); // finger -> its presses
+const FLASHES = {}; // key -> the times it is pressed
+
+let spaces = 0;
+LETTERS.forEach(({ time, isSpace }) => {
+  if (isSpace) {
+    // The thumbs take turns on the space bar
+    const { hand, name } = THUMBS[spaces++ % 2];
+    const [x] = onHand(hand, THUMB.length, 0);
+    PRESSES[name].push({ time, x: SPACE_BAR.x - x - handAt(hand.name, time).x, y: 0 });
+    (FLASHES.space ??= []).push(time);
+    return;
+  }
+  // Every key that a rested finger can reach from where its hand is right now
+  const choices = ALL_FINGERS
+    .filter(({ name }) => time - (PRESSES[name].at(-1)?.time ?? -1) > FINGER_REST)
+    .flatMap(({ hand, side, length, name }) => {
+      const [x, y] = onHand(hand, 19 + length, side);
+      const place = handAt(hand.name, time);
+      return KEYS
+        .map((key) => ({ finger: name, key: key.name, x: key.x - x - place.x, y: key.y - y - place.y }))
+        .filter((reach) => reach.x > -2.4 && reach.x < 3.4 && Math.abs(reach.y) < 2.6)
+        .filter((reach) => time - (FLASHES[reach.key]?.at(-1) ?? -1) > FINGER_REST);
     });
-    const end = list.at(-1);
-    frames.push([10.4, move(end.x, end.y)], [10.8, move(0, 0)], [LOOP, move(0, 0)]);
-    css.push(keyframes(`hand-${HANDS[hand].name}`, frames));
-  });
-  Object.entries(presses).forEach(([name, list]) => {
-    const frames = [[0, move(0, 0, 0.4)]];
-    list.forEach(({ time, x, y }) => {
-      frames.push([time - 0.1, move(x * 0.5, y * 0.5, 2.2)], [time, move(x, y, -0.6)], [time + 0.1, move(x * 0.4, y * 0.4, 1)]);
-    });
-    frames.push([10.5, move(0, 0, 0.4)], [LOOP, move(0, 0, 0.4)]);
-    css.push(keyframes(`finger-${name}`, frames));
-  });
-  Object.entries(lights).forEach(([name, times]) => {
-    const frames = [[0, "opacity: 0"]];
-    times.filter((time, i) => i === 0 || time - times[i - 1] > 0.25).forEach((time) => {
-      frames.push([time - 0.03, "opacity: 0"], [time, "opacity: 1"], [time + 0.18, "opacity: 0"]);
-    });
-    frames.push([LOOP, "opacity: 0"]);
-    css.push(keyframes(`key-${name}`, frames));
-  });
-  return css.join("\n");
+  const { finger, key, x, y } = pick(choices);
+  PRESSES[finger].push({ time, x, y });
+  (FLASHES[key] ??= []).push(time);
+});
+export const PRESSED_KEYS = Object.keys(FLASHES);
+
+const DOWN = 0.1; // how long a finger stays on a key
+const LIFT = 2.6; // how high a finger is raised before it comes down on a key
+const HOVER = 0.9; // how high it waits between two keys
+
+// The path of each finger: time, x, y and height. It lifts, comes down on the key, stays a moment, and lets go.
+const PATHS = Object.fromEntries(Object.entries(PRESSES).map(([name, list]) => [name, [
+  [0, 0, 0, 0.4],
+  ...list.flatMap(({ time, x, y }) => [[time - 0.24, x * 0.2, y * 0.2, HOVER], [time - 0.09, x * 0.7, y * 0.7, LIFT], [time, x, y, -0.6], [time + DOWN, x, y, -0.6], [time + DOWN + 0.12, x * 0.4, y * 0.4, HOVER]]),
+  [DONE + 0.3, 0, 0, 0.4],
+  [LOOP, 0, 0, 0.4],
+]]));
+
+function fingerAt(name, time) {
+  const path = PATHS[name];
+  const next = path.findIndex((step) => step[0] > time);
+  if (next < 1) return path.at(-1).slice(1);
+  const [from, to] = [path[next - 1], path[next]];
+  const part = soft((time - from[0]) / (to[0] - from[0]));
+  return [1, 2, 3].map((i) => from[i] + (to[i] - from[i]) * part);
 }
 
-const plan = planTyping();
-export const PRESSED_KEYS = Object.keys(plan.lights);
-export const TYPING_STYLES = buildStyles(plan);
+// A key is lit only while the finger is on it, so there is never more than one lit key
+const flashAt = (name, time) => {
+  const pressed = FLASHES[name].findLast((moment) => moment <= time);
+  if (pressed === undefined) return 0;
+  return Math.min(Math.max(1 - (time - pressed - DOWN) / 0.05, 0), 1);
+};
+
+/* ---------- Everything at one moment ---------- */
+
+const move = (x, y) => `translate(${((x - y) * 0.866).toFixed(3)} ${((x + y) * 0.5).toFixed(3)})`;
+
+// The arm turns around its shoulder until its wrist is where the hand is
+function swing({ shoulder: [left, top], wrist }, x, y) {
+  const [restX, restY] = [wrist[0] - left, wrist[1] - top];
+  const [toX, toY] = [restX + (x - y) * 0.866, restY + (x + y) * 0.5];
+  const angle = ((Math.atan2(toY, toX) - Math.atan2(restY, restX)) * 180) / Math.PI;
+  const longer = Math.hypot(toX, toY) / Math.hypot(restX, restY);
+  return `translate(${left} ${top}) rotate(${angle.toFixed(4)}) scale(${longer.toFixed(5)}) translate(${-left} ${-top})`;
+}
+
+// Transforms by name, how far each fingertip is moved, how bright each key is, and how many letters each line has.
+// "seconds" is the time since the start; the plan repeats by itself.
+export function poseAt(seconds) {
+  const time = seconds % LOOP;
+  const transforms = {};
+  HANDS.forEach(({ name }) => {
+    const { x, y } = handAt(name, time);
+    transforms[`hand-${name}`] = move(x, y);
+    transforms[`arm-${name}`] = swing(ARMS[name], x, y);
+  });
+  return {
+    transforms,
+    tips: Object.fromEntries(Object.keys(PATHS).map((name) => [name, fingerAt(name, time)])),
+    flashes: Object.fromEntries(PRESSED_KEYS.map((name) => [name, flashAt(name, time).toFixed(2)])),
+    letters: lettersAt(time),
+  };
+}
+
+function lettersAt(time) {
+  const letters = CODE.map(() => 0);
+  if (time < CLEAR_AT) LETTERS.forEach((letter) => { if (letter.time <= time) letters[letter.line] = letter.count; });
+  return letters;
+}
+
+export const NO_LETTERS = lettersAt(0);
+export const ALL_LETTERS = lettersAt(DONE);

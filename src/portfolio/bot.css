@@ -1,0 +1,118 @@
+/* The guide robot, in the film and in the corner of the page */
+
+.bot {
+  position: fixed;
+  z-index: 9;
+  right: 20px;
+  bottom: 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none; /* only the robot and the close button can be clicked */
+}
+
+.bot[hidden] { display: none; }
+
+.pf .bot-button {
+  flex: none;
+  width: 88px;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+}
+
+.bot-button svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 8px rgb(11 18 51 / 0.28));
+  animation: bot-float 3.2s ease-in-out infinite alternate;
+}
+
+.bot-bubble p {
+  max-width: 250px;
+  margin-bottom: 46px;
+  padding: 12px 38px 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px 16px 4px 16px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(11 18 51 / 0.18);
+  font-size: 1rem;
+  font-weight: 550;
+  line-height: 1.4;
+  animation: bot-speak 0.3s ease-out;
+}
+
+.pf .bot-close {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  pointer-events: auto;
+  animation: bot-speak 0.3s ease-out;
+}
+
+.bot-bubble { position: relative; }
+.bot-close svg { width: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+
+.pf .footer-button { padding: 0; border: 0; background: none; color: var(--link); text-decoration: underline; }
+
+/* ---------- Face ---------- */
+
+.bot-look { transform: translate(var(--look-x, 0), var(--look-y, 0)); transition: transform 0.12s ease-out; }
+.bot-eyes { fill: #7df3e1; transform-origin: 0 -1.5px; animation: bot-blink 4.6s infinite; }
+.bot-mouth { fill: none; stroke: #7df3e1; stroke-width: 2.6; stroke-linecap: round; }
+.bot-line { fill: none; stroke-width: 4; stroke-linecap: round; }
+.bot-lamp { animation: bot-glow 2.4s ease-in-out infinite alternate; }
+.bot-hand { transform-box: fill-box; transform-origin: 20% 60%; }
+.is-waving .bot-hand { animation: bot-wave 0.5s ease-in-out 8 alternate; }
+
+/* ---------- In the film ---------- */
+
+/* While it is in the corner of the page, it is not in the film */
+.pf[data-bot="corner"] :is(.film-bot, .desk-bot, .desk-bot-shadow) { visibility: hidden; }
+
+/* It rides the bus, hops over when the bus stops, flies along, and gets off with the
+   suitcase. The times belong to "drive", "fly" and "walk-home" in portfolio.css. */
+.on-bus { animation: bot-leave 0.01s 4.5s both; }
+.on-hop { opacity: 0; animation: bot-hop 0.42s 4.5s ease-in-out; }
+.on-plane { animation: bot-arrive 0.01s 4.9s both, bot-leave 0.01s 10.3s forwards; }
+
+.film-words { opacity: 0; }
+.film-words rect, .film-words path { fill: #fff; }
+.film-words text { fill: #131b3a; font: 700 16px "Overpass Variable", sans-serif; }
+.on-bus .film-words { animation: bot-words 3.1s 1s both; }
+.on-plane .film-words { animation: bot-words 2.4s 5.6s both; }
+
+[data-theme="dark"] .desk-bot { filter: brightness(0.82); }
+
+/* ---------- Movement ---------- */
+
+@keyframes bot-leave { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bot-arrive { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bot-hop {
+  0% { opacity: 1; transform: none; }
+  50% { transform: translate(46px, -34px) rotate(14deg); }
+  100% { opacity: 1; transform: translate(92px, 21px); }
+}
+@keyframes bot-words { 0%, 100% { opacity: 0; } 12%, 88% { opacity: 1; } }
+@keyframes bot-float { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
+@keyframes bot-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes bot-glow { from { opacity: 1; } to { opacity: 0.55; } }
+@keyframes bot-wave { from { transform: translate(2px, -14px) rotate(-18deg); } to { transform: translate(6px, -16px) rotate(22deg); } }
+@keyframes bot-speak { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+
+@media (max-width: 600px) {
+  .bot { right: 10px; bottom: 10px; gap: 6px; }
+  .pf .bot-button { width: 62px; }
+  .bot-bubble p { max-width: 210px; margin-bottom: 30px; font-size: 0.9375rem; }
+}

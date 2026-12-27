@@ -22,6 +22,23 @@ export const navLinks = [
   { id: "resume", label: "Resume" },
 ];
 
+// The guide robot: its name, and what it says in the film and in each section.
+// "top" is for visitors who scroll while the film plays.
+export const bot = {
+  name: "Bolt",
+  film: { bus: "Hi, I'm Bolt. Welcome!", plane: "Enjoy the trip!" },
+  lines: {
+    top: "I'm Bolt! Scroll down and I'll show you around.",
+    skills: "These are the tools Kashyap works with.",
+    experience: "Try it! Call the next token, or pick a store.",
+    projects: "Pick a berth on the sleeper bus. It works!",
+    "open-source": "Kashyap helps with these projects alongside studying.",
+    education: "From Rajkot to Nürnberg, just like in the film.",
+    resume: "Kashyap can start right away. The resume is ready to download.",
+    contact: "Say hello! Email is the best way to reach Kashyap.",
+  },
+};
+
 export const skills = [
   { title: "Frontend", color: "tomato", items: ["React", "JavaScript", "HTML", "CSS", "Tailwind CSS", "Vite"] },
   { title: "Backend", color: "cobalt", items: ["Node.js", "Express", "REST APIs", "Drizzle ORM"] },

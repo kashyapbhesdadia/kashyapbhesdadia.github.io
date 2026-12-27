@@ -5,13 +5,58 @@ export const iso = (x, y, z) =>
 
 export const points = (...corners) => corners.map((c) => iso(...c)).join(" ");
 
+// Where the coffee mug stands on the desk (x and y). The mug and its shadows both use this.
+export const MUG = [20, 118];
+
+// And where the robot sits
+export const BOT = [64, 118];
+
+// The other way round: the 3D position of a point on the picture, when its height is known
+export const lift = ([left, top], z) => {
+  const [difference, sum] = [(left - 225) / 0.866, (top - 215 + z) * 2];
+  return [(sum + difference) / 2, (sum - difference) / 2, z];
+};
+
+// A smooth line through a list of 3D positions
+export function smooth(positions, closed = false) {
+  const p = positions.map((place) => iso(...place).split(",").map(Number));
+  const at = (i) => (closed ? p[(i + p.length) % p.length] : p[Math.min(Math.max(i, 0), p.length - 1)]);
+  let path = `M${p[0]}`;
+  for (let i = 0; i < p.length - (closed ? 0 : 1); i += 1) {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const first = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6];
+    const second = [c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6];
+    path += `C${[...first, ...second, ...c].map((n) => n.toFixed(1)).join(" ")}`;
+  }
+  return closed ? `${path}Z` : path;
+}
+
+// The outline of a rounded limb that gets thinner from one end to the other
+export function limb([x1, y1], [x2, y2], r1, r2) {
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  const [nx, ny] = [(y1 - y2) / length, (x2 - x1) / length];
+  const at = (x, y, r) => `${(x + nx * r).toFixed(1)} ${(y + ny * r).toFixed(1)}`;
+  return `M${at(x1, y1, r1)}A${r1} ${r1} 0 0 1 ${at(x1, y1, -r1)}L${at(x2, y2, -r2)}A${r2} ${r2} 0 0 1 ${at(x2, y2, r2)}Z`;
+}
+
 /* ---------- Shadows ---------- */
 
-// The sun and moon are behind the window, up and to the left of the desk. For every step
-// up, a shadow moves this far along x and y, which is down and to the right on the picture.
-const LIGHT = [1.013, 0.32];
+// Where the sun and moon are in the window, as a point on the picture
+export const SUN = [214, 57.7];
+const SUN_LENGTH = 0.9; // how long a shadow is for every step up
 
-const fromSun = (plane) => ([x, y, z]) => [x + (z - plane) * LIGHT[0], y + (z - plane) * LIGHT[1], plane];
+// Every shadow points straight away from the sun, seen from the spot on the ground below the
+// thing that casts it. Left of the sun it falls to the left, and right of it to the right.
+const awayFromSun = ([left, top]) => {
+  const [x, y] = [left - SUN[0], top - SUN[1]];
+  const far = Math.hypot(x, y);
+  return [(x / far) * SUN_LENGTH, (y / far) * SUN_LENGTH];
+};
+
+export const fromSun = (plane) => ([x, y, z]) => {
+  const [right, down] = awayFromSun(iso(x, y, plane).split(",").map(Number)).map((move) => move * (z - plane));
+  return [x + down + right / 1.732, y + down - right / 1.732, plane];
+};
 
 // The bulb of the desk lamp. It is close, so its shadows spread out in all directions,
 // and get longer the nearer something is to the height of the bulb.
@@ -24,11 +69,10 @@ export const fromLamp = (plane) => ([x, y, z]) => {
 // Moves a 3D position to where its shadow lands on a flat surface at height "plane"
 export const castOn = (plane, light = fromSun) => light(plane);
 
-// The same light for a shape that is drawn flat on the picture and stands on the line
-// y = ground: this transform lays the shape down as its own shadow.
-export const flatten = (ground) => {
-  const right = (LIGHT[0] - LIGHT[1]) * 0.866;
-  const down = (LIGHT[0] + LIGHT[1]) * 0.5;
+// The same sunlight for a shape that is drawn flat on the picture and stands on the point
+// "left, ground": this transform lays the shape down as its own shadow.
+export const flatten = (left, ground) => {
+  const [right, down] = awayFromSun([left, ground]);
   return `matrix(1 0 ${-right.toFixed(3)} ${-down.toFixed(3)} ${(right * ground).toFixed(1)} ${((1 + down) * ground).toFixed(1)})`;
 };
 

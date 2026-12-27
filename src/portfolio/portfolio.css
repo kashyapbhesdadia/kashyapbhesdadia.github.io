@@ -106,7 +106,7 @@ html:has(.pf) {
 }
 
 .wrap {
-  width: min(1120px, 100% - 40px);
+  width: min(1680px, 100% - clamp(40px, 7vw, 128px));
   margin-inline: auto;
 }
 
@@ -251,10 +251,10 @@ html:has(.pf) {
 
 .hero {
   display: grid;
-  grid-template-columns: 1fr 1.05fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
   align-items: center;
-  gap: clamp(32px, 5vw, 64px);
-  padding-block: clamp(36px, 6vw, 80px);
+  gap: clamp(32px, 4vw, 64px);
+  padding-block: clamp(28px, 3vw, 48px);
 }
 
 .hero-text {
@@ -262,8 +262,12 @@ html:has(.pf) {
   gap: 24px;
 }
 
+/* As big as the column allows, but never taller than the screen below the header */
 .scene {
   position: relative;
+  width: 100%;
+  max-width: max(480px, (100svh - 130px) * 560 / 460);
+  margin-left: auto;
 }
 
 .scene svg {
@@ -405,7 +409,6 @@ html:has(.pf) {
 .scene-home {
   position: absolute;
   inset: 0;
-  padding-top: 2%;
   background: var(--room);
 }
 
@@ -1102,7 +1105,7 @@ html:has(.pf) {
 
 .resume {
   display: grid;
-  grid-template-columns: minmax(0, 540px) 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: clamp(28px, 6vw, 80px);
   margin-top: 32px;
 }
@@ -1188,6 +1191,19 @@ html:has(.pf) {
   color: var(--on-color);
 }
 
+/* With enough room, the words are on the left and the ways to reach me on the right */
+@media (min-width: 1100px) {
+  .contact {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 48px;
+  }
+
+  .contact p { grid-row: 2; }
+  .contact-email { grid-area: 1 / 2; }
+  .contact .actions { grid-area: 2 / 2; }
+}
+
 .pf .contact a {
   color: var(--on-color);
 }
@@ -1197,10 +1213,12 @@ html:has(.pf) {
   overflow-wrap: anywhere;
 }
 
+/* Everything is on the left, because the guide robot stands in the right corner */
 .footer {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding-right: 80px;
   padding-bottom: 32px;
   color: var(--muted);
 }
@@ -1221,6 +1239,10 @@ html:has(.pf) {
 /* ---------- Smaller screens ---------- */
 
 @media (max-width: 900px) {
+  .scene {
+    max-width: none;
+  }
+
   .resume-pages {
     flex: none;
     height: 380px;

@@ -1,24 +1,10 @@
-import { castOn, iso, points } from "./iso";
+import { castOn, points, smooth } from "./iso";
 
 // An ergonomic office chair: slim black frame, light mesh, a separate lower back
 // section, a headrest that wraps around the head, and slim armrests.
 // It is drawn in two parts, because the person sits between them.
 
 const MIDDLE = 55; // the middle of the chair, from side to side
-
-// A smooth line through a list of 3D positions
-function smooth(positions, closed = false) {
-  const p = positions.map((place) => iso(...place).split(",").map(Number));
-  const at = (i) => (closed ? p[(i + p.length) % p.length] : p[Math.min(Math.max(i, 0), p.length - 1)]);
-  let path = `M${p[0]}`;
-  for (let i = 0; i < p.length - (closed ? 0 : 1); i += 1) {
-    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-    const first = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6];
-    const second = [c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6];
-    path += `C${[...first, ...second, ...c].map((n) => n.toFixed(1)).join(" ")}`;
-  }
-  return closed ? `${path}Z` : path;
-}
 
 // The backrest from the seat upwards: height, how far forward it is, and half its width.
 // It comes forward at the lower back and leans back at the shoulders.
