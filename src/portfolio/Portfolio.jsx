@@ -19,6 +19,7 @@ import Resume from "./Resume";
 import Reveal from "./Reveal";
 import SeatMap from "./SeatMap";
 import Skills from "./Skills";
+import VisitCount from "./VisitCount";
 
 const YEAR = new Date().getFullYear();
 
@@ -227,6 +228,7 @@ function Portfolio() {
       </main>
       <footer className="wrap footer">
         <p>{profile.name}, {YEAR}</p>
+        <VisitCount />
         {botHidden && <button type="button" className="footer-button" onClick={() => showBot(true)}>Show {bot.name}, the guide</button>}
         <a href="#top">Back to top</a>
       </footer>
