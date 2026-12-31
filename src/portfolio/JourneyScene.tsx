@@ -3,7 +3,7 @@ import BotModel from "./BotModel";
 import Castle, { CastleShadow } from "./Castle";
 import CodingScene from "./CodingScene";
 import { bot } from "./data";
-import { Cloud, SceneryColours, SkyLights, Tree } from "./Scenery";
+import { Cloud, SceneryColours, SkyLights, Tree, type TreeProps } from "./Scenery";
 
 const SUN_X = 363; // where the sun and moon are, from left to right
 const SLIDE = 560; // how far the picture slides from India to Germany
@@ -13,12 +13,13 @@ const FLIGHT =
   "M434 340 L460 340 C538 340 570 135 690 130 C790 126 770 330 840 330 L872 330";
 
 // Trees: x, y, size, kind
-const INDIA_TREES = [[92, 254, 0.42, "oak"], [122, 243, 0.5, "oak"], [152, 242, 0.42, "oak"], [262, 283, 0.4, "oak"], [288, 290, 0.46, "oak"]];
-const HILL_TREES = [[758, 305, 0.4], [778, 296, 0.46], [800, 287, 0.42], [838, 274, 0.42, "oak"], [860, 269, 0.46, "oak"]];
-const ROAD_TREES = [[688, 330, 0.86], [722, 330, 1], [752, 330, 0.8, "oak"], [1107, 330, 0.95]];
+type TreeSpot = [x: number, y: number, size: number, kind?: TreeProps["kind"]];
+const INDIA_TREES: TreeSpot[] = [[92, 254, 0.42, "oak"], [122, 243, 0.5, "oak"], [152, 242, 0.42, "oak"], [262, 283, 0.4, "oak"], [288, 290, 0.46, "oak"]];
+const HILL_TREES: TreeSpot[] = [[758, 305, 0.4], [778, 296, 0.46], [800, 287, 0.42], [838, 274, 0.42, "oak"], [860, 269, 0.46, "oak"]];
+const ROAD_TREES: TreeSpot[] = [[688, 330, 0.86], [722, 330, 1], [752, 330, 0.8, "oak"], [1107, 330, 0.95]];
 
 // A region name that slides up into view. "x" is its right edge.
-function RegionName({ id, x, region, country }) {
+function RegionName({ id, x, region, country }: { id: string; x: number; region: string; country: string }) {
   return (
     <g className={`scene-region region-${id}`}>
       <clipPath id={`region-${id}-top`}><rect x={x - 240} y="20" width="244" height="44" /></clipPath>
@@ -33,9 +34,11 @@ function RegionName({ id, x, region, country }) {
   );
 }
 
+interface PassengerProps { ride: string; x: number; y: number; size: number; words?: string }
+
 // The guide robot on its way to Germany. It stands on x, y and can say something.
 // When it is on the bus, in the air or on the plane is in bot.css.
-function Passenger({ ride, x, y, size, words }) {
+function Passenger({ ride, x, y, size, words }: PassengerProps) {
   const width = (words?.length ?? 0) * 8.2 + 22;
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -55,7 +58,7 @@ function Passenger({ ride, x, y, size, words }) {
 
 // The same person as in the coding scene, seen from the side with a suitcase.
 // The feet are at 0,0. The walk itself is in portfolio.css (search for "walk-home").
-function Walker({ onArrive }) {
+function Walker({ onArrive }: { onArrive: () => void }) {
   return (
     <g className="walker" onAnimationEnd={(event) => event.animationName === "walk-home" && onArrive()}>
       <g className="walker-body">
@@ -150,18 +153,20 @@ function House() {
   );
 }
 
+// "travel" until the person is inside, "arriving" while the circle opens, then "home"
+export type Stage = "travel" | "arriving" | "home";
+
 // The hero picture tells one story:
 //   1. India: a bus drives from Rajkot through Nadiad to Ahmedabad
 //   2. a plane takes off, and the wide picture slides left to Germany
 //   3. the plane lands in Nürnberg and the person walks into a house
 //   4. a circle opens at the house and shows the person coding inside
 // The movement is in portfolio.css (search for "drive", "fly", "swipe", "walk-home" and "open-home").
-function JourneyScene({ onStage }) {
+function JourneyScene({ onStage }: { onStage: (stage: Stage) => void }) {
   // Changing the key makes React rebuild the picture, which restarts the trip.
   const [trip, setTrip] = useState(0);
-  // "travel" until the person is inside, "arriving" while the circle opens, then "home".
   // People who turned animations off go straight to the coding scene.
-  const [stage, setStage] = useState(() =>
+  const [stage, setStage] = useState<Stage>(() =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "home" : "travel",
   );
 

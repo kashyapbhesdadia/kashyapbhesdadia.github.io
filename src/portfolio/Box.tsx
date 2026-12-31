@@ -1,7 +1,10 @@
 import { points } from "./iso";
 
+// Its corner nearest to the back, and its width, depth and height
+interface BoxProps { name: string; x: number; y: number; z: number; w: number; d: number; h: number }
+
 // A solid block with its three visible sides. "name" picks its colours in coding.css.
-function Box({ name, x, y, z, w, d, h }) {
+function Box({ name, x, y, z, w, d, h }: BoxProps) {
   const [right, front, top] = [x + w, y + d, z + h];
   return (
     <g className={`iso iso-${name}`}>

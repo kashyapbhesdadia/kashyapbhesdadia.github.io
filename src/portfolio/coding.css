@@ -25,7 +25,7 @@
 .window-sill-top { fill: #ffffff; }
 .window-sill-front { fill: #b9c5e8; }
 .outside-shine { fill: #fff; opacity: 0.18; }
-/* Shadows, from the sun by day and the lamp at night. The shapes are in Shadows.jsx. */
+/* Shadows, from the sun by day and the lamp at night. The shapes are in Shadows.tsx. */
 .desk-shadows, .floor-shadows, .floor-contact { transition: opacity 0.4s 0.4s; }
 .desk-shadows { fill: #14246e; stroke: none; opacity: 0.45; }
 .floor-shadows { fill: #0b1233; opacity: 0.3; }
@@ -33,6 +33,8 @@
 .arm-shadow.on-desk { fill: #14246e; stroke: #14246e; }
 .arm-shadow.on-laptop { fill: #1c2440; stroke: #1c2440; }
 .arm-shadow path { stroke: none; }
+/* No blur while someone zooms, which keeps that smooth (see useZooming.ts) */
+.coder[data-zooming] [filter] { filter: none; }
 /* The hidden set is left out completely, so the browser has nothing extra to draw */
 .pf[data-theme="light"] .at-night > .arm-shadow, .pf[data-theme="dark"] .by-day > .arm-shadow { display: none; }
 .floor-contact { fill: #0b1233; opacity: 0; }
@@ -155,7 +157,6 @@
 .pen-nib { fill: #131b3a; }
 .spiral { fill: none; stroke: #46558f; stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; }
 
-.lamp-light { fill: #ffe9a8; filter: url(#cd-blur); }
 .lamp-light, .lamp-beam, .lamp-halo { opacity: 0; transition: opacity 0.4s 0.4s; }
 .lamp-base-side { fill: #131b3a; }
 .lamp-base { fill: #3a4c9b; }
@@ -180,7 +181,7 @@
   .lamp-bulb { fill: #fffef6; }
 }
 
-/* Mug, coaster and steam. The shapes are in Mug.jsx. */
+/* Mug, coaster and steam. The shapes are in Mug.tsx. */
 .coaster-side { fill: #8f5f38; }
 .coaster-top { fill: #c99562; }
 .coaster-ring { fill: none; stroke: #a87446; stroke-width: 0.5; }
@@ -202,7 +203,7 @@
 .coffee-bubbles { fill: none; stroke: #dca873; stroke-width: 0.75; stroke-linecap: round; }
 .coffee-shine { fill: none; stroke: #fff; stroke-width: 0.6; stroke-linecap: round; opacity: 0.55; }
 .steam { opacity: 1; }
-.steam-wisp { fill: none; stroke: url(#steam-fade); stroke-linecap: round; opacity: 0.4; transform-box: fill-box; transform-origin: 50% 100%; }
+.steam-wisp { fill: none; stroke: url(#steam-fade); stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 100%; }
 
 .window-back { fill: #4a60bd; }
 .window-side { fill: #8ea2f0; }
@@ -227,21 +228,10 @@
 /* ---------- Loops ---------- */
 
 /* Only things with a reason move: the hands, a blink, the steam and a small nod.
-   The code window stays still, so its text is sharp at every zoom level. */
-.coder-body { animation: breathe 3s ease-in-out infinite alternate; }
-.coder-head { transform-origin: 152px 90px; transform: rotate(5deg); animation: nod 6s ease-in-out infinite alternate; }
-.coder-eyes { transform-origin: 159px 67px; animation: blink 5s infinite; }
+   The code window stays still, so its text is sharp at every zoom level.
+   All but the cursor are moved by useTyping.ts and useLoops.ts. */
 .glint { opacity: 0.25; }
-.steam-wisp { animation: steam-rise 5s linear infinite; }
+.desk-bot :is(.bot-eyes, .bot-lamp) { animation: none; }
 .code-cursor.is-idle { animation: cursor 1.1s steps(1) infinite; }
 
-@keyframes breathe { to { transform: translateY(-1px); } }
-@keyframes nod { from { transform: rotate(4deg); } to { transform: rotate(6.5deg); } }
-@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.1); } }
-@keyframes steam-rise {
-  0% { opacity: 0; transform: translate(0, 2px) scale(0.6, 0.45); }
-  22% { opacity: 0.95; }
-  55% { opacity: 0.6; transform: translate(-0.8px, -3px) scale(1, 0.95); }
-  100% { opacity: 0; transform: translate(1.6px, -10px) scale(1.7, 1.2); }
-}
 @keyframes cursor { 50% { opacity: 0; } }

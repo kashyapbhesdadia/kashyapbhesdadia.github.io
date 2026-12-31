@@ -1,10 +1,14 @@
 // Clouds, trees and hills used in the journey and in the view from the desk,
 // so both show the same place. The colours are in portfolio.css.
 
+interface CloudProps { x: number; y: number; size?: number }
+export interface TreeProps { x: number; y: number; size?: number; kind?: "fir" | "oak"; sun?: number }
+interface SkyProps { id: string; x: number; y: number; size?: number }
+
 const PUFFS = [[-27, 4, 13], [-9, -5, 19], [14, -2, 17], [31, 5, 11]];
 
 // A cloud about 90 wide with its middle at x, y. The underside is slightly grey.
-export function Cloud({ x, y, size = 1 }) {
+export function Cloud({ x, y, size = 1 }: CloudProps) {
   const shape = (
     <>
       {PUFFS.map(([cx, cy, r]) => <circle key={cx} cx={cx} cy={cy} r={r} />)}
@@ -22,7 +26,7 @@ export function Cloud({ x, y, size = 1 }) {
 // A tree about 60 high, standing on x, y. "fir" is pointed, "oak" is round.
 // "sun" is how far right the sun or moon is. It is behind the trees, so their shadows
 // fall towards us and away from it. Trees at the road have no ground in front of them.
-export function Tree({ x, y, size = 1, kind = "fir", sun }) {
+export function Tree({ x, y, size = 1, kind = "fir", sun }: TreeProps) {
   const lean = sun === undefined ? 0 : Math.max(-0.7, Math.min(0.7, (x - sun) / 160));
   return (
     <g transform={`translate(${x} ${y}) scale(${size})`}>
@@ -70,7 +74,7 @@ const STARS = [
 // Sun by day, moon and stars by night. Both hang at x, y, and the theme decides
 // which one is up (search for "Day and night" in portfolio.css).
 // Each scene places them just above the castle, so the window shows the same view as the journey.
-export function SkyLights({ id, x, y, size = 1 }) {
+export function SkyLights({ id, x, y, size = 1 }: SkyProps) {
   return (
     <g>
       <g className="sky-stars">
@@ -100,7 +104,7 @@ export function SkyLights({ id, x, y, size = 1 }) {
 }
 
 // Colours of the sky and hill and the glow of the sun and moon. Each drawing needs its own ids.
-export function SceneryColours({ id }) {
+export function SceneryColours({ id }: { id: string }) {
   return (
     <defs>
       <linearGradient id={`${id}-hill`} x1="0" y1="0" x2="0.25" y2="1">

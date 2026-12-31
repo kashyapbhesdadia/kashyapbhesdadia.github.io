@@ -1,4 +1,4 @@
-import { castOn, points, smooth } from "./iso";
+import { castOn, points, smooth, type Place } from "./iso";
 
 // An ergonomic office chair: slim black frame, light mesh, a separate lower back
 // section, a headrest that wraps around the head, and slim armrests.
@@ -8,29 +8,30 @@ const MIDDLE = 55; // the middle of the chair, from side to side
 
 // The backrest from the seat upwards: height, how far forward it is, and half its width.
 // It comes forward at the lower back and leans back at the shoulders.
-const BACK = [[54, -47, 15], [60, -44.5, 17.5], [70, -42.5, 18.5], [80, -43, 19.5], [94, -46, 21.5], [108, -50, 23], [120, -54, 23], [127, -56.5, 20.5], [130.5, -58, 14]];
+type Row = [height: number, forward: number, halfWidth: number];
+const BACK: Row[] = [[54, -47, 15], [60, -44.5, 17.5], [70, -42.5, 18.5], [80, -43, 19.5], [94, -46, 21.5], [108, -50, 23], [120, -54, 23], [127, -56.5, 20.5], [130.5, -58, 14]];
 
-const side = (rows, sign, shift = 0) => rows.map(([z, x, half]) => [x + shift, MIDDLE + sign * half, z]);
-const around = (rows, shift = 0) => [...side(rows, 1, shift), ...side(rows, -1, shift).reverse()];
-const outline = (rows, shift = 0) => smooth(around(rows, shift), true);
+const side = (rows: Row[], sign: number, shift = 0) => rows.map(([z, x, half]): Place => [x + shift, MIDDLE + sign * half, z]);
+const around = (rows: Row[], shift = 0) => [...side(rows, 1, shift), ...side(rows, -1, shift).reverse()];
+const outline = (rows: Row[], shift = 0) => smooth(around(rows, shift), true);
 
-const LOWER = [[54, -47, 15], [60, -44.5, 17.5], [70, -42.5, 18.5], [76, -42.6, 18.8]];
-const LUMBAR = [-19.3, -10, 0, 10, 19.3].map((offset) => [-42.8 - offset ** 2 / 130 + 2.5, MIDDLE + offset, 78 - (1 - (offset / 19.3) ** 2) * 3]);
+const LOWER: Row[] = [[54, -47, 15], [60, -44.5, 17.5], [70, -42.5, 18.5], [76, -42.6, 18.8]];
+const LUMBAR = [-19.3, -10, 0, 10, 19.3].map((offset): Place => [-42.8 - offset ** 2 / 130 + 2.5, MIDDLE + offset, 78 - (1 - (offset / 19.3) ** 2) * 3]);
 
 // The headrest bends forward at both ends
 const headrestShape = (shift = 0) => {
-  const place = (offset, z) => [-60 + offset ** 2 / 26 + shift, MIDDLE + offset, z + 4.5];
+  const place = (offset: number, z: number): Place => [-60 + offset ** 2 / 26 + shift, MIDDLE + offset, z + 4.5];
   return [
     place(-13, 139), place(-5, 136.5), place(5, 136.5), place(13, 139), place(16, 145),
     place(14, 152), place(5, 154.5), place(-5, 154.5), place(-14, 152), place(-16, 145),
   ];
 };
-const headrest = (shift) => smooth(headrestShape(shift), true);
+const headrest = (shift?: number) => smooth(headrestShape(shift), true);
 
 // One armrest: a curved arm from under the seat, a sleeve to adjust it, and a soft pad
-function Armrest({ y, out }) {
-  const arm = [[-26, y - out * 7, 42], [-25, y, 44], [-26, y + out * 1.5, 52], [-27, y, 67]];
-  const pad = (z) => points([-45, y - 4, z], [-12, y - 4, z], [-10, y, z], [-12, y + 4, z], [-45, y + 4, z], [-47, y, z]);
+function Armrest({ y, out }: { y: number; out: 1 | -1 }) {
+  const arm: Place[] = [[-26, y - out * 7, 42], [-25, y, 44], [-26, y + out * 1.5, 52], [-27, y, 67]];
+  const pad = (z: number) => points([-45, y - 4, z], [-12, y - 4, z], [-10, y, z], [-12, y + 4, z], [-45, y + 4, z], [-47, y, z]);
   return (
     <g>
       <path className="arm-post" d={smooth(arm)} />
@@ -42,8 +43,8 @@ function Armrest({ y, out }) {
   );
 }
 
-const seatShape = (z, grow = 0) => [[-52 - grow, 32 - grow, z], [-8 + grow, 30 - grow, z], [-4 + grow, 55, z], [-8 + grow, 80 + grow, z], [-52 - grow, 78 + grow, z]];
-const seat = (z, grow) => points(...seatShape(z, grow));
+const seatShape = (z: number, grow = 0): Place[] => [[-52 - grow, 32 - grow, z], [-8 + grow, 30 - grow, z], [-4 + grow, 55, z], [-8 + grow, 80 + grow, z], [-52 - grow, 78 + grow, z]];
+const seat = (z: number, grow?: number) => points(...seatShape(z, grow));
 
 const STAR = "M151 234l-30 6M151 234l27 10M151 234l-10 20M151 234l22-7M151 234l-20-9";
 
@@ -54,9 +55,9 @@ export function ChairShadow() {
   return (
     <g>
       <path className="shadow-star" d={STAR} transform="translate(4 8)" />
-      <path className="shadow-post" d={smooth([[-30, MIDDLE, -8], [-30, MIDDLE, 40]].map(cast))} />
+      <path className="shadow-post" d={smooth(([[-30, MIDDLE, -8], [-30, MIDDLE, 40]] satisfies Place[]).map(cast))} />
       <polygon points={points(...seatShape(43, 2).map(cast))} />
-      <path className="shadow-post" d={smooth([[-53, MIDDLE, 44], [-58, MIDDLE, 70], [-64, MIDDLE, 144]].map(cast))} />
+      <path className="shadow-post" d={smooth(([[-53, MIDDLE, 44], [-58, MIDDLE, 70], [-64, MIDDLE, 144]] satisfies Place[]).map(cast))} />
       <path d={smooth(around(BACK).map(cast), true)} />
       <path d={smooth(headrestShape().map(cast), true)} />
     </g>
@@ -109,7 +110,7 @@ export function ChairBack() {
       {/* Lower back section with its own curved support */}
       <path className="lower-panel" d={outline(LOWER)} />
       <path className="chair-lumbar" d={smooth(LUMBAR)} />
-      <path className="lumbar-light" d={smooth(LUMBAR.map(([x, y, z]) => [x, y, z + 1.2]))} />
+      <path className="lumbar-light" d={smooth(LUMBAR.map(([x, y, z]): Place => [x, y, z + 1.2]))} />
     </g>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { hours, stores } from "./data";
 
-const total = (store) => store.sold.reduce((sum, n) => sum + n, 0);
+const total = (store: (typeof stores)[number]) => store.sold.reduce((sum, n) => sum + n, 0);
 const BIGGEST_TOTAL = Math.max(...stores.map(total));
 const BIGGEST_HOUR = Math.max(...stores.flatMap((store) => store.sold));
 
@@ -29,7 +29,7 @@ function TokenCard() {
 // Small, clickable versions of the pharmacy screens. The numbers are made up.
 function PharmacyDemo() {
   const [store, setStore] = useState(stores[0]);
-  const [hovered, setHovered] = useState(null);
+  const [hovered, setHovered] = useState<number | null>(null);
 
   const busiest = store.sold.indexOf(Math.max(...store.sold));
   const shown = hovered ?? busiest;

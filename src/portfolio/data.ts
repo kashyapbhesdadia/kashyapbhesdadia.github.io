@@ -13,7 +13,10 @@ export const profile = {
     "I build full-stack web apps with React, Node.js and PostgreSQL. Right now I'm studying for a master's in International Information Systems at FAU Erlangen-Nürnberg.",
 };
 
-export const navLinks = [
+// The parts of the page, in the order visitors scroll through them
+export type SectionId = "top" | "skills" | "experience" | "projects" | "open-source" | "education" | "resume" | "contact";
+
+export const navLinks: { id: SectionId; label: string }[] = [
   { id: "skills", label: "Skills" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
@@ -24,7 +27,7 @@ export const navLinks = [
 
 // The guide robot: its name, and what it says in the film and in each section.
 // "top" is for visitors who scroll while the film plays.
-export const bot = {
+export const bot: { name: string; film: { bus: string; plane: string }; lines: Record<SectionId, string> } = {
   name: "Bolt",
   film: { bus: "Hi, I'm Bolt. Welcome!", plane: "Enjoy the trip!" },
   lines: {

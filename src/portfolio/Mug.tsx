@@ -77,7 +77,7 @@ export function Mug() {
 
 // Each wisp rises from the coffee, sways, spreads out and fades, and then starts again.
 // They start at different times, so the steam never stops. Shape, thickness, seconds, start.
-const WISPS = [
+const WISPS: [shape: string, width: number, seconds: number, start: number][] = [
   ["M-3 0C-7 -6 1 -10 -3 -16S-6 -24 -1.5 -30", 3.8, 5.2, 0],
   ["M2.4 0C6 -5 -1.6 -10 2.6 -16S6 -23 1.6 -29", 3.4, 5.8, -1.6],
   ["M0 0C-3.4 -4 3.4 -9 0 -14S-3 -21 1.4 -26", 4.4, 6.4, -3.4],
@@ -99,7 +99,7 @@ export function Steam() {
       </defs>
       <g className="steam" filter="url(#steam-soft)">
         {WISPS.map(([d, width, seconds, start]) => (
-          <path key={d} className="steam-wisp" d={d} strokeWidth={width} style={{ animationDuration: `${seconds}s`, animationDelay: `${start}s` }} />
+          <path key={d} className="steam-wisp" opacity="0.4" d={d} strokeWidth={width} data-seconds={seconds} data-start={start} />
         ))}
       </g>
     </g>

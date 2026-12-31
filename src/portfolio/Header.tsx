@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { navLinks, profile } from "./data";
+import type { SectionId } from "./data";
 import useCurrentSection from "./useCurrentSection";
 
-function Header({ theme, onToggleTheme }) {
+export type Theme = "light" | "dark";
+
+function Header({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
   const [open, setOpen] = useState(false);
   const current = useCurrentSection();
   const close = () => setOpen(false);
-  const markCurrent = (id) => (id === current ? "location" : undefined);
+  const markCurrent = (id: SectionId) => (id === current ? "location" : undefined);
 
   return (
     <header className="header">

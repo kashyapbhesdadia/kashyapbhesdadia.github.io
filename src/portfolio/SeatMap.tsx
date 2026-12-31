@@ -10,7 +10,7 @@ const DECKS = [
 function SeatMap() {
   const [picked, setPicked] = useState(["L3"]);
 
-  const toggle = (seat) => {
+  const toggle = (seat: string) => {
     setPicked((current) =>
       current.includes(seat)
         ? current.filter((s) => s !== seat)

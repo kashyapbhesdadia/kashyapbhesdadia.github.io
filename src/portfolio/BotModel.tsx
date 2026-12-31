@@ -14,7 +14,7 @@ export default function BotModel() {
       <rect fill="#ffffff" x="15" y="14" width="70" height="52" rx="19" />
       <path fill="#d3dcf6" d="M66 14q19 0 19 19v14q0 19-19 19 10-26 0-52z" />
       <rect fill="#131b3a" x="23" y="22" width="54" height="36" rx="13" />
-      {/* The face looks towards the mouse and blinks (see bot.css and Bot.jsx) */}
+      {/* The face looks towards the mouse and blinks (see bot.css and Bot.tsx) */}
       <g transform="translate(50 40)">
         <g className="bot-look">
           <g className="bot-eyes">

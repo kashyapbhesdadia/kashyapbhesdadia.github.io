@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import "@fontsource-variable/overpass";
 import "./portfolio.css";
 import {
@@ -12,8 +12,8 @@ import {
   projects,
 } from "./data";
 import Bot from "./Bot";
-import Header from "./Header";
-import JourneyScene from "./JourneyScene";
+import Header, { type Theme } from "./Header";
+import JourneyScene, { type Stage } from "./JourneyScene";
 import PharmacyDemo from "./PharmacyDemo";
 import Resume from "./Resume";
 import Reveal from "./Reveal";
@@ -23,13 +23,15 @@ import VisitCount from "./VisitCount";
 
 const YEAR = new Date().getFullYear();
 
-function getStartTheme() {
+function getStartTheme(): Theme {
   const saved = localStorage.getItem("theme");
   if (saved === "light" || saved === "dark") return saved;
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function ExternalLink({ href, children, className, label }) {
+interface LinkProps { href: string; children: ReactNode; className?: string; label?: string }
+
+function ExternalLink({ href, children, className, label }: LinkProps) {
   return (
     <a className={className} href={href} target="_blank" rel="noreferrer" aria-label={label}>
       {children}
@@ -37,7 +39,7 @@ function ExternalLink({ href, children, className, label }) {
   );
 }
 
-function TechList({ items }) {
+function TechList({ items }: { items: string[] }) {
   return (
     <ul className="tech">
       {items.map((item) => (
@@ -47,7 +49,7 @@ function TechList({ items }) {
   );
 }
 
-function Hero({ onStage }) {
+function Hero({ onStage }: { onStage: (stage: Stage) => void }) {
   return (
     <section id="top" className="hero wrap">
       <div className="hero-text">
@@ -192,7 +194,7 @@ function Contact() {
 
 function Portfolio() {
   const [theme, setTheme] = useState(getStartTheme);
-  const [stage, setStage] = useState("travel"); // of the film
+  const [stage, setStage] = useState<Stage>("travel"); // of the film
   const [botInFilm, setBotInFilm] = useState(true); // or else in the corner
   const [botHidden, setBotHidden] = useState(() => localStorage.getItem("bot") === "hidden");
 
@@ -208,7 +210,7 @@ function Portfolio() {
     setTheme(next);
   };
 
-  const showBot = (show) => {
+  const showBot = (show: boolean) => {
     localStorage.setItem("bot", show ? "shown" : "hidden");
     setBotHidden(!show);
   };

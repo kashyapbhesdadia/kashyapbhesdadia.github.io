@@ -1,4 +1,5 @@
 import "./coding.css";
+import { useRef } from "react";
 import { SwingingArm } from "./Arm";
 import ArmShadows from "./ArmShadows";
 import BotModel from "./BotModel";
@@ -7,14 +8,18 @@ import Castle, { CastleShadow } from "./Castle";
 import { ChairArmrest, ChairBack } from "./Chair";
 import { Cloud, SceneryColours, SkyLights, Tree } from "./Scenery";
 import TypedCode from "./TypedCode";
-import { BOT, iso, limb, points, SUN } from "./iso";
+import { BOT, iso, limb, points, SUN, type Point } from "./iso";
 import { DeskShadows, FloorShadows } from "./Shadows";
 import { LidShape, MacbookBase, MacbookLid } from "./Macbook";
 import { Mug, MugShape, Steam } from "./Mug";
-import { fingerShapes, palmShapes } from "./hand";
-import { ARMS, FINGERS, HANDS } from "./typing";
+import { fingerShapes, palmShapes, type FingerPart } from "./hand";
+import useLoops from "./useLoops";
+import useZooming from "./useZooming";
+import { ARMS, FINGERS, HANDS, type Arm, type Hand as HandInfo } from "./typing";
 
-function Gradient({ id, from, to, vertical, flat }) {
+interface GradientProps { id: string; from: string; to: string; vertical?: boolean; flat?: boolean }
+
+function Gradient({ id, from, to, vertical, flat }: GradientProps) {
   return (
     <linearGradient id={`cd-${id}`} x1="0" y1="0" x2={vertical ? 0 : 1} y2={flat ? 0 : 1}>
       <stop offset="0" stopColor={from} />
@@ -34,7 +39,7 @@ function CodeWindow() {
       <circle className="code-marigold" cx="17" cy="7.5" r="2.4" />
       <circle className="code-teal" cx="25" cy="7.5" r="2.4" />
       <path className="window-tab" d="M36 15V6q0-2 2-2h42q2 0 2 2v9z" />
-      <text className="window-title" x="41" y="11.5">Kashyap.jsx</text>
+      <text className="window-title" x="41" y="11.5">Kashyap.tsx</text>
       <path className="window-status" d="M0 104h130v1q0 7-7 7H7q-7 0-7-7z" />
       <path className="window-shine" d="M84 0h22L52 112H30z" />
       <TypedCode />
@@ -46,7 +51,7 @@ function CodeWindow() {
 // Sleeves are a darker shape with a lighter one on top, moved towards the light.
 // That gives them a round, soft edge without an outline.
 // between() finds a point part of the way from one joint to the next.
-const between = (from, to, part) => from.map((v, i) => v + (to[i] - v) * part);
+const between = (from: Point, to: Point, part: number) => from.map((v, i) => v + (to[i] - v) * part) as Point;
 
 // The outlines of both sleeves, used for the arms and for the light on them at night
 const SLEEVES = {
@@ -66,8 +71,8 @@ function FarSleeve() {
   );
 }
 
-function Cuff({ elbow, wrist }) {
-  const along = (part) => between(elbow, wrist, part);
+function Cuff({ elbow, wrist }: Pick<Arm, "elbow" | "wrist">) {
+  const along = (part: number) => between(elbow, wrist, part);
   return (
     <>
       <path className="cuff-dark" d={limb(along(0.8), along(0.94), 6.4, 6)} />
@@ -80,7 +85,8 @@ function Cuff({ elbow, wrist }) {
 // Hair strands: start x, y, bend x, y, end x, y, thickness, and shade.
 // Wide locks sweep across and drop down at the far side, thin ones catch the light,
 // and the last group is the short side.
-const STRANDS = [
+type Strand = [x1: number, y1: number, bendX: number, bendY: number, x2: number, y2: number, width: number, shade: string];
+const STRANDS: Strand[] = [
   [143, 42, 151, 33.8, 165, 38.5, 1.7, "mid"],
   [149, 38.2, 160, 34, 173, 45, 1.5, "mid"],
   [142.6, 45, 152, 37.5, 167, 45, 1.8, "mid"],
@@ -127,7 +133,7 @@ function Person() {
         <path fill="url(#cd-shirt)" d="M145 80C143 86.5 137 89 129 91.5 123 93.5 120.5 97 120 103L117 172 178 137 182 101C182 95 179 91.5 174 90 166 88 162 85.5 160.5 80Z" />
         <path className="shirt-shade" d="M178 137l4-36c0-5-2.5-8.5-6-10 1 16-2 34-9 52z" />
 
-        <g className="coder-head">
+        <g className="coder-head" transform="rotate(5 152 90)">
           <path className="neck" d="M145 76h15v15q-7 9-15 1z" />
           <path className="neck-shade" d="M145 80q8 9 15 6v4q-8 4-15-2z" />
           <path fill="url(#cd-skin)" d="M136 58q0-15 17-15 18 0 18 17 0 3 1 5l-1.5 9q-3 15-15 15-14-1-17-16z" />
@@ -156,10 +162,10 @@ function Person() {
   );
 }
 
-const PARTS = ["edge", "skin", "nail"];
+const PARTS: FingerPart[] = ["edge", "skin", "nail"];
 
-// "i" is the number of the finger, or "thumb". useTyping.js redraws these paths as it bends.
-function Finger({ hand, i }) {
+// "i" is the number of the finger, or "thumb". useTyping.ts redraws these paths as it bends.
+function Finger({ hand, i }: { hand: HandInfo; i: number | "thumb" }) {
   const shapes = fingerShapes(hand, i, [0, 0, 0.4]);
   return (
     <g data-finger={`${hand.name}-${i}`}>
@@ -168,8 +174,8 @@ function Finger({ hand, i }) {
   );
 }
 
-// A hand on the keyboard. Its shapes are in hand.js and its movement is planned in typing.js.
-function Hand({ hand }) {
+// A hand on the keyboard. Its shapes are in hand.ts and its movement is planned in typing.ts.
+function Hand({ hand }: { hand: HandInfo }) {
   const { under, top, joins } = palmShapes(hand);
   return (
     <g data-move={`hand-${hand.name}`}>
@@ -304,9 +310,13 @@ function Pen() {
 }
 
 function CodingScene() {
+  const scene = useRef<SVGSVGElement>(null);
+  useLoops(scene);
+  useZooming(scene);
+
   return (
     // The same proportions as the journey (560 by 460), so the room fills the whole film
-    <svg className="coder" viewBox="0 -10.8 540 443.6" role="img" aria-label="A person with glasses coding on a laptop at a desk, with a code window floating beside them">
+    <svg ref={scene} className="coder" viewBox="0 -10.8 540 443.6" role="img" aria-label="A person with glasses coding on a laptop at a desk, with a code window floating beside them">
       <SceneryColours id="desk" />
       <defs>
         <Gradient id="rug" from="#f7f9ff" to="#c3d0f4" />
@@ -339,6 +349,14 @@ function CodingScene() {
           <stop offset="0" stopColor="#fff3c4" stopOpacity="0.9" />
           <stop offset="1" stopColor="#ffdf8a" stopOpacity="0" />
         </radialGradient>
+        {/* The light of the lamp on the desk, with a soft edge */}
+        <radialGradient id="cd-pool">
+          <stop offset="0.48" stopColor="#ffe9a8" />
+          <stop offset="0.64" stopColor="#ffe9a8" stopOpacity="0.86" />
+          <stop offset="0.78" stopColor="#ffe9a8" stopOpacity="0.5" />
+          <stop offset="0.9" stopColor="#ffe9a8" stopOpacity="0.14" />
+          <stop offset="1" stopColor="#ffe9a8" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="cd-shadow-line" gradientUnits="userSpaceOnUse" x1="276" y1="126" x2="295" y2="166">
           <stop offset="0.3" stopColor="#fff" />
           <stop offset="1" stopColor="#fff" stopOpacity="0.45" />
@@ -349,7 +367,6 @@ function CodingScene() {
         <filter id="cd-shadow-desk" filterUnits="userSpaceOnUse" x="80" y="90" width="280" height="190"><feGaussianBlur stdDeviation="0.8" /></filter>
         <filter id="cd-shadow-arm" filterUnits="userSpaceOnUse" x="110" y="130" width="150" height="100"><feGaussianBlur stdDeviation="1.3" /></filter>
         <filter id="cd-shadow-floor" filterUnits="userSpaceOnUse" x="-20" y="-30" width="600" height="520"><feGaussianBlur stdDeviation="2" /></filter>
-        <filter id="cd-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" /></filter>
       </defs>
 
       <TiltTurnWindow />
@@ -392,7 +409,7 @@ function CodingScene() {
       {/* Lamp and its light. It is off by day and on at night (see coding.css). */}
       <clipPath id="cd-desk-top"><polygon points={points([-2, -52, 79], [84, -52, 79], [84, 142, 79], [-2, 142, 79])} /></clipPath>
       <g clipPath="url(#cd-desk-top)">
-        <ellipse className="lamp-light" cx="230" cy="147" rx="50" ry="25" />
+        <ellipse className="lamp-light" fill="url(#cd-pool)" cx="230" cy="147" rx="64" ry="32" />
       </g>
       <DeskShadows arm={LAMP_ARM} shade={LAMP_SHADE} />
       <ellipse className="lamp-base-side" cx="272" cy="125" rx="12" ry="6" />
@@ -414,7 +431,7 @@ function CodingScene() {
       <Pen />
 
       {/* The lamp also lights the notebook */}
-      <g clipPath="url(#cd-desk-top)"><ellipse className="lamp-light lamp-light-top" cx="234" cy="143" rx="32" ry="16" /></g>
+      <g clipPath="url(#cd-desk-top)"><ellipse className="lamp-light lamp-light-top" fill="url(#cd-pool)" cx="234" cy="143" rx="41" ry="20.5" /></g>
 
       <ArmShadows on="desk" />
       <MacbookBase />

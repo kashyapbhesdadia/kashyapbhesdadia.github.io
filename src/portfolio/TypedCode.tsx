@@ -7,7 +7,7 @@ const LETTER = 3.85; // width of one letter
 
 // The code in the floating window, typed letter by letter
 function TypedCode() {
-  const ref = useRef(null);
+  const ref = useRef<SVGGElement>(null);
   const letters = useTyping(ref);
 
   // The cursor is on the last line that has letters
@@ -19,7 +19,7 @@ function TypedCode() {
       {CODE.map(([spaces, words], line) => {
         const y = 27 + line * 9.6;
         let left = letters[line];
-        const visible = [];
+        const visible: typeof words = [];
         for (const [word, color] of words) {
           if (left <= 0) break;
           visible.push([word.slice(0, left), color]);

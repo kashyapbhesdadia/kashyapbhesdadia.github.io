@@ -1,8 +1,8 @@
 import { ChairShadow } from "./Chair";
-import { BOT, flatten, fromLamp, points, shadowOf, MUG } from "./iso";
+import { BOT, flatten, fromLamp, points, shadowOf, MUG, type Place } from "./iso";
 
 // By day the shadows at the desk come from the sun behind the window, and at night from the
-// lamp. Both lights are set in iso.js, and coding.css shows the right group for the theme.
+// lamp. Both lights are set in iso.ts, and coding.css shows the right group for the theme.
 // Shapes in a group are solid and the group is see-through, so shadows that overlap don't
 // get darker.
 
@@ -10,21 +10,21 @@ const DESK = 79; // height of the desk top
 const FLOOR = 0;
 
 // All eight corners of a block, with the same numbers as <Box>
-const block = (x, y, z, w, d, h) =>
-  [x, x + w].flatMap((a) => [y, y + d].flatMap((b) => [[a, b, z], [a, b, z + h]]));
+const block = (x: number, y: number, z: number, w: number, d: number, h: number) =>
+  [x, x + w].flatMap((a) => [y, y + d].flatMap((b): Place[] => [[a, b, z], [a, b, z + h]]));
 
 // A flat circle at height z, for round things
-const ring = (x, y, z, r) =>
-  Array.from({ length: 16 }, (_, i) => [x + Math.cos((i / 8) * Math.PI) * r, y + Math.sin((i / 8) * Math.PI) * r, z]);
+const ring = (x: number, y: number, z: number, r: number) =>
+  Array.from({ length: 16 }, (_, i): Place => [x + Math.cos((i / 8) * Math.PI) * r, y + Math.sin((i / 8) * Math.PI) * r, z]);
 
 const NOTEBOOK = block(5, -12, DESK, 28, 24, 2.8);
 const PEN = block(7, 15.6, DESK, 27, 2.8, 2.6);
 const LAPTOP = block(19, 29, DESK, 38, 52, 2);
-const SCREEN = [[57, 30, 80], [57, 80, 80], [74.4, 30, 113], [74.4, 80, 113]];
+const SCREEN: Place[] = [[57, 30, 80], [57, 80, 80], [74.4, 30, 113], [74.4, 80, 113]];
 
 // The coaster, the mug and its handle
 const [mugX, mugY] = MUG;
-const MUG_PARTS = [
+const MUG_PARTS: Place[][] = [
   [...ring(mugX, mugY, DESK, 9.8), ...ring(mugX, mugY, 80.4, 9.8)],
   [...ring(mugX, mugY, 80, 6.7), ...ring(mugX, mugY, 97, 7)],
   [[mugX + 5, mugY - 5, 84], [mugX + 8.5, mugY - 8.5, 86], [mugX + 8.5, mugY - 8.5, 92], [mugX + 5, mugY - 5, 94]],
@@ -33,13 +33,13 @@ const MUG_PARTS = [
 // The robot, which can be away (see bot.css)
 const ROBOT = [...ring(...BOT, DESK, 5), ...ring(...BOT, 88, 6), ...ring(...BOT, 104, 6)];
 
-const HEAD = Array.from({ length: 16 }, (_, i) => {
+const HEAD = Array.from({ length: 16 }, (_, i): Place => {
   const angle = (i / 16) * Math.PI * 2;
   return [-20, 55 + Math.cos(angle) * 15, 150 + Math.sin(angle) * 18];
 });
 
-const SHOULDERS = [[-20, 30, DESK], [-20, 80, DESK], [-20, 35, 116], [-20, 75, 116]];
-const NECK = [[-20, 49, 110], [-20, 61, 110], [-20, 49, 138], [-20, 61, 138]];
+const SHOULDERS: Place[] = [[-20, 30, DESK], [-20, 80, DESK], [-20, 35, 116], [-20, 75, 116]];
+const NECK: Place[] = [[-20, 49, 110], [-20, 61, 110], [-20, 49, 138], [-20, 61, 138]];
 
 const DESK_PARTS = [
   block(-2, -52, 72, 86, 194, 7),
@@ -56,7 +56,7 @@ const LEGS = [
 // At night the desk itself keeps the light of the lamp off the floor in front of it.
 // Behind it, the chair and the person throw their shadows away from the lamp.
 function FloorShadowsAtNight() {
-  const desk = [[-2, -52, DESK], [84, -52, DESK], [-2, 142, DESK], [84, 142, DESK]];
+  const desk: Place[] = [[-2, -52, DESK], [84, -52, DESK], [-2, 142, DESK], [84, 142, DESK]];
   return (
     <>
       <g className="floor-shadows at-night" filter="url(#cd-shadow-floor)">
@@ -119,12 +119,12 @@ function DeskShadowsAtNight() {
 }
 
 // "arm" and "shade" are the outlines of the lamp
-export function DeskShadows({ arm, shade }) {
+export function DeskShadows({ arm, shade }: { arm: string; shade: string }) {
   return (
     <g clipPath="url(#cd-desk-top)">
       <DeskShadowsAtNight />
       <g className="desk-shadows by-day" filter="url(#cd-shadow-desk)">
-        {/* The person: shoulders, neck and head. The arms are in ArmShadows.jsx. */}
+        {/* The person: shoulders, neck and head. The arms are in ArmShadows.tsx. */}
         <polygon points={shadowOf(DESK, SHOULDERS)} />
         <polygon points={shadowOf(DESK, NECK)} />
         <polygon points={shadowOf(DESK, HEAD)} />

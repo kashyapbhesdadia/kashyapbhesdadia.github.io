@@ -5,12 +5,12 @@ const TOTAL_URL = "https://kashyap.goatcounter.com/counter/TOTAL.json";
 
 // Shows nothing until there is a number, so a blocked or broken counter leaves no gap.
 export default function VisitCount() {
-  const [count, setCount] = useState(null);
+  const [count, setCount] = useState<string | null>(null);
 
   useEffect(() => {
     const request = new AbortController();
     fetch(TOTAL_URL, { signal: request.signal })
-      .then((response) => (response.ok ? response.json() : null))
+      .then((response) => (response.ok ? (response.json() as Promise<{ count: string }>) : null))
       .then((total) => setCount(total?.count ?? null))
       .catch(() => {});
     return () => request.abort();

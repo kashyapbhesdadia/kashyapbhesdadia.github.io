@@ -4,7 +4,7 @@ import { COLUMNS, KEY, PRESSED_KEYS, ROWS } from "./typing";
 
 const TOP = 80.9; // height of the keyboard above the floor
 
-const keyShape = (x, y, depth, width) => points([x, y, TOP], [x + depth, y, TOP], [x + depth, y + width, TOP], [x, y + width, TOP]);
+const keyShape = (x: number, y: number, depth: number, width: number) => points([x, y, TOP], [x + depth, y, TOP], [x + depth, y + width, TOP], [x, y + width, TOP]);
 
 // The flat part: a thin silver body, black keys in a dark area, and a big trackpad
 export function MacbookBase() {
@@ -37,7 +37,7 @@ export function MacbookBase() {
   );
 }
 
-// The outline of the open screen, for the darkness on it at night (see CodingScene.jsx)
+// The outline of the open screen, for the darkness on it at night (see CodingScene.tsx)
 export function LidShape() {
   return (
     <g fill="#777" stroke="#777" strokeWidth="2.4" strokeLinejoin="round">

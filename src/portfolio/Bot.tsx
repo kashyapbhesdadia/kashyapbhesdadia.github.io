@@ -9,7 +9,7 @@ const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").match
 
 // Can visitors see the robot in the film? At the end that means its seat on the desk.
 // Before that it travels around, so then a good part of the film has to be on screen.
-function filmInView(isHome) {
+function filmInView(isHome: boolean) {
   const seat = document.querySelector(isHome ? ".desk-bot" : ".scene-picture")?.getBoundingClientRect();
   if (!seat) return false;
   if (isHome) return seat.top > 76 && seat.bottom < window.innerHeight - 8;
@@ -20,8 +20,8 @@ function filmInView(isHome) {
 function useEyes() {
   useEffect(() => {
     if (isCalm()) return;
-    const look = ({ clientX, clientY }) => {
-      document.querySelectorAll(".bot-model").forEach((robot) => {
+    const look = ({ clientX, clientY }: PointerEvent) => {
+      document.querySelectorAll<SVGElement>(".bot-model").forEach((robot) => {
         const box = robot.getBoundingClientRect();
         if (!box.width) return;
         const [x, y] = [clientX - box.x - box.width / 2, clientY - box.y - box.height * 0.4];
@@ -35,23 +35,26 @@ function useEyes() {
   }, []);
 }
 
+type Spot = "film" | "corner";
+interface BotProps { filmIsHome: boolean; hidden: boolean; onHide: () => void; onSeat: (sitting: boolean) => void }
+
 // The guide. While the film is on screen the robot is only in there, and at the end it sits on
-// the desk. When visitors scroll on, it jumps to the corner and says something about each section. Its words are in data.js.
-export default function Bot({ filmIsHome, hidden, onHide, onSeat }) {
-  const section = useCurrentSection() ?? "top";
-  const robot = useRef(null);
-  const [place, setPlace] = useState("film"); // where it belongs now: "film" or "corner"
-  const [landed, setLanded] = useState("film"); // where it was when the last jump ended
-  const [words, setWords] = useState(null);
+// the desk. When visitors scroll on, it jumps to the corner and says something about each section. Its words are in data.ts.
+export default function Bot({ filmIsHome, hidden, onHide, onSeat }: BotProps) {
+  const section = useCurrentSection();
+  const robot = useRef<HTMLButtonElement>(null);
+  const [place, setPlace] = useState<Spot>("film"); // where it belongs now: "film" or "corner"
+  const [landed, setLanded] = useState<Spot>("film"); // where it was when the last jump ended
+  const [words, setWords] = useState<string | null>(null);
   const sitting = hidden || (place === "film" && landed === "film");
   useEyes();
 
   useEffect(() => {
     // It leaves at once, but goes home only when the page stands still, so it lands on its seat
-    let wait;
+    let wait: number | undefined;
     const update = () => {
       clearTimeout(wait);
-      if (filmInView(filmIsHome)) wait = setTimeout(() => setPlace("film"), 140);
+      if (filmInView(filmIsHome)) wait = window.setTimeout(() => setPlace("film"), 140);
       else setPlace("corner");
     };
     update();
@@ -82,7 +85,7 @@ export default function Bot({ filmIsHome, hidden, onHide, onSeat }) {
       { transform: `translate(${x * 0.55}px, ${Math.min(y, 0) * 0.6 - 90}px) scale(${(1 + size) / 2}) rotate(-12deg)` },
       { transform: "none" },
     ];
-    const jump = robot.current.animate(place === "corner" ? path : path.toReversed(), { duration: 750, easing: "ease-in-out", fill: "backwards" });
+    const jump = robot.current!.animate(place === "corner" ? path : path.toReversed(), { duration: 750, easing: "ease-in-out", fill: "backwards" });
     jump.onfinish = () => setLanded(place);
     return () => jump.cancel();
   }, [place, landed]);

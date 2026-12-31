@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
   siC, siCplusplus, siCss, siDrizzle, siExpress, siGit, siGithub, siHtml5,
   siJavascript, siMysql, siNodedotjs, siPostgresql, siPostman, siPython,
@@ -6,8 +7,8 @@ import {
 import { skills } from "./data";
 import Reveal from "./Reveal";
 
-// Logo for each skill name used in data.js
-const LOGOS = {
+// Logo for each skill name used in data.ts
+const LOGOS: Record<string, string> = {
   React: siReact.path,
   JavaScript: siJavascript.path,
   HTML: siHtml5.path,
@@ -40,7 +41,7 @@ function Skills() {
             <h3>{group.title}</h3>
             <ul>
               {group.items.map((name, i) => (
-                <li key={name} className="skill" style={{ "--i": groupIndex * 2 + i }}>
+                <li key={name} className="skill" style={{ "--i": groupIndex * 2 + i } as CSSProperties}>
                   <span className={`skill-logo bg-${group.color}`}>
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                       <path d={LOGOS[name] ?? DEFAULT_LOGO} />
